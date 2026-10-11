@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="../TicketSystem.Application/TicketSystem.Application.csproj" />
+  <Project Path="../TicketSystem.Infrastructure/TicketSystem.Infrastructure.csproj" />
+  <Project Path="../TicketSystem.Migrator/TicketSystem.Migrator.csproj" />
+  <Project Path="TicketSystem.Api.csproj" />
+</Solution>

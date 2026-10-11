@@ -1,0 +1,84 @@
+﻿using MediatR;
+using TicketSystem.Application;
+using TicketSystem.Application.Halls;
+using TicketSystem.Application.Movies;
+using TicketSystem.Infrastructure.Entities;
+
+namespace TicketSystem.Api
+{
+    public static class EndpointExtensions
+    {
+        public static IResult ResultCheck<T>(Result<T> result)
+        {
+            if (!result.Success)
+            {
+                return Results.BadRequest(result);
+            }
+            return Results.Ok(result);
+        }
+
+        public static WebApplication MapMovieEndpoints(this WebApplication app)
+        {
+            app.MapGet("/movies", async (ISender sender) =>
+            {
+                var result = await sender.Send(new GetAllMoviesQuery());
+                return ResultCheck(result);
+            });
+            app.MapPost("/movies", async (AddMovieCommand command, ISender sender) =>
+            {
+                var result = await sender.Send(command);
+                return ResultCheck(result);
+            });
+            app.MapGet("/movies/{movieId:guid}", async (ISender sender, Guid movieId) =>
+            {
+                var result = await sender.Send(new GetMovieByIdQuery(movieId));
+                return ResultCheck(result);
+            });
+            app.MapPut("/movies/{movieId:guid}", async (ISender sender, Guid movieId, MovieDTO movie) =>
+            {
+                var result = await sender.Send(new UpdateMovieCommand(movie.Id = movieId, movie.Title, movie.DurationMinutes, movie.AgeRestriction));
+                return ResultCheck(result);
+            });
+            app.MapDelete("/movies/{movieId:guid}", async (ISender sender, Guid movieId) =>
+            {
+                var result = await sender.Send(new DeleteMovieCommand(movieId));
+                return ResultCheck(result);
+            });
+            return app;
+        }
+        public static WebApplication MapHallsEndpoints(this WebApplication app)
+        {
+            app.MapPost("/halls", async (AddHallCommand command, ISender sender) =>
+            {
+                var result = await sender.Send(command);
+                return ResultCheck(result);
+            });
+            app.MapGet("/halls", async (ISender sender) =>
+            {
+                var result = await sender.Send(new GetAllHallsQuery());
+                return ResultCheck(result);
+            });
+            return app;
+        }
+        public static WebApplication MapShowtimeEndpoints(this WebApplication app)
+        {
+            app.MapGet("/movies/{movieId:guid}/showtimes", async (ISender sender, Guid movieId) =>
+            {
+            });
+            app.MapPost("/showtimes", async (ISender sender) =>
+            {
+            });
+            return app;
+        }
+        public static WebApplication MapTicketEndpoints(this WebApplication app)
+        {
+            app.MapPost("/tickets/reserve", async (ISender sender) =>
+            {
+            });
+            app.MapPut("/tickets/cancel", async (ISender sender) =>
+            {
+            });
+            return app;
+        }
+    }
+}
