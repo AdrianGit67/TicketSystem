@@ -1,0 +1,11 @@
+﻿using TicketSystem.Infrastructure.Entities;
+
+namespace TicketSystem.Infrastructure.Interfaces
+{
+    public interface IShowtimeRepository
+    {
+        Task<Guid> AddAsync(ShowtimeDTO showtime);
+        Task<bool> HasOverlappingShowtimeAsync(Guid hallId, DateTime startTime, DateTime endTime);
+        Task<IEnumerable<ShowtimeDetailsDTO>> GetShowtimesByMovieIdAsync(Guid movieId);
+    }
+}

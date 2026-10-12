@@ -2,6 +2,7 @@
 using TicketSystem.Application;
 using TicketSystem.Application.Halls;
 using TicketSystem.Application.Movies;
+using TicketSystem.Application.Showtimes;
 using TicketSystem.Infrastructure.Entities;
 
 namespace TicketSystem.Api
@@ -62,11 +63,15 @@ namespace TicketSystem.Api
         }
         public static WebApplication MapShowtimeEndpoints(this WebApplication app)
         {
+            app.MapPost("/showtimes", async (AddShowtimeCommand command, ISender sender) =>
+            {
+                var result = await sender.Send(command);
+                return ResultCheck(result);
+            });
             app.MapGet("/movies/{movieId:guid}/showtimes", async (ISender sender, Guid movieId) =>
             {
-            });
-            app.MapPost("/showtimes", async (ISender sender) =>
-            {
+                var result = await sender.Send(new GetShowtimeByMovieIdQuery(movieId));
+                return ResultCheck(result);
             });
             return app;
         }

@@ -1,4 +1,5 @@
 ﻿using Dapper;
+using Microsoft.VisualBasic;
 using System.Data;
 using TicketSystem.Infrastructure.Entities;
 using TicketSystem.Infrastructure.Interfaces;
@@ -47,5 +48,6 @@ namespace TicketSystem.Infrastructure.Repositories
             var rowsAffected = await _connection.ExecuteAsync(sql, new { MovieId = movieId });
             return rowsAffected > 0;
         }
+
     }
 }

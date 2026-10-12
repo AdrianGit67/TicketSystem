@@ -6,5 +6,6 @@ namespace TicketSystem.Infrastructure.Interfaces
     {
         Task<Guid> AddAsync(HallDTO hall);
         Task<IEnumerable<HallDTO>> GetAllAsync();
+        Task<bool> IdExistsAsync(Guid hallId);
     }
 }

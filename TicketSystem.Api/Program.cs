@@ -15,6 +15,7 @@ builder.Services.AddScoped<IDbConnection>(sp => new NpgsqlConnection(connectionS
 builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(TicketSystem.Application.ApplicationAssemblyMarker).Assembly));
 builder.Services.AddScoped<IMovieRepository, MovieRepository>();
 builder.Services.AddScoped<IHallRepository, HallRepository>();
+builder.Services.AddScoped<IShowtimeRepository, ShowtimeRepository>();
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
@@ -24,5 +25,6 @@ if (app.Environment.IsDevelopment())
 }
 app.MapMovieEndpoints();
 app.MapHallsEndpoints();
+app.MapShowtimeEndpoints();
 
 app.Run();

@@ -28,5 +28,11 @@ namespace TicketSystem.Infrastructure.Repositories
             var sql = "SELECT * FROM Halls";
             return await _connection.QueryAsync<HallDTO>(sql);
         }
+
+        public async Task<bool> IdExistsAsync(Guid hallId)
+        {
+            var sql = "SELECT EXISTS(SELECT 1 FROM Halls WHERE id = @HallId)";
+            return await _connection.ExecuteScalarAsync<bool>(sql, new { HallId = hallId });
+        }
     }
 }
