@@ -73,6 +73,16 @@ namespace TicketSystem.Api
                 var result = await sender.Send(new GetShowtimeByMovieIdQuery(movieId));
                 return ResultCheck(result);
             });
+            app.MapDelete("/showtimes/{showtimeId:guid}", async (ISender sender, Guid showtimeId) =>
+            {
+                var result = await sender.Send(new DeleteShowtimeCommand(showtimeId));
+                return ResultCheck(result);
+            });
+            app.MapGet("/showtimes", async (ISender sender, DateOnly? date = null) =>
+            {
+                var result = await sender.Send(new GetShowtimesByDateQuery(date));
+                return ResultCheck(result);
+            });
             return app;
         }
         public static WebApplication MapTicketEndpoints(this WebApplication app)
