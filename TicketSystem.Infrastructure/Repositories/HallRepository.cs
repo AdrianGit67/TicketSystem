@@ -29,6 +29,14 @@ namespace TicketSystem.Infrastructure.Repositories
             return await _connection.QueryAsync<HallDTO>(sql);
         }
 
+        public async Task<HallDTO?> GetHallByShowtimeIdAsync(Guid showtimeId)
+        {
+            var sql = "SELECT h.id, h.name, h.totalrows , h.seatsperrow FROM halls h " +
+                        "JOIN showtimes s ON h.id = s.hallid " +
+                        "WHERE s.id = @ShowtimeId";
+            return await _connection.QuerySingleOrDefaultAsync<HallDTO>(sql, new { ShowtimeId = showtimeId });
+        }
+
         public async Task<bool> IdExistsAsync(Guid hallId)
         {
             var sql = "SELECT EXISTS(SELECT 1 FROM Halls WHERE id = @HallId)";

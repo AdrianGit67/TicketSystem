@@ -83,6 +83,17 @@ namespace TicketSystem.Api
                 var result = await sender.Send(new GetShowtimesByDateQuery(date));
                 return ResultCheck(result);
             });
+            app.MapGet("/showtimes/{showtimeId:guid}/seats", async (ISender sender, Guid showtimeId) =>
+            {
+                var result = await sender.Send(new GetSeatsByShowtimeIdQuery(showtimeId));
+                return ResultCheck(result);
+            });
+            app.MapPost("/showtimes/{showtimeId:guid}/tickets", async (ISender sender, Guid showtimeId, ReserveSeatsRequest request) =>
+            {
+                var command = new ReserveSeatsCommand(showtimeId, request.UserId, request.SeatsToReserve);
+                var result = await sender.Send(command);
+                return ResultCheck(result);
+            });
             return app;
         }
         public static WebApplication MapTicketEndpoints(this WebApplication app)

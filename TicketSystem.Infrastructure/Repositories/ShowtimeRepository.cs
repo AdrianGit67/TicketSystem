@@ -44,7 +44,7 @@ namespace TicketSystem.Infrastructure.Repositories
             return rowsAffected > 0;
         }
 
-        public async Task<IEnumerable<ShowtimeDetailsDTO>> GetShowtimesByDate(DateOnly? date)
+        public async Task<IEnumerable<ShowtimeDetailsDTO>> GetShowtimesByDateAsync(DateOnly? date)
         {
             var targetDate = date ?? DateOnly.FromDateTime(DateTime.Now);
             var sql = "SELECT s.Id, m.Title, h.Name, StartTime, TicketPrice FROM showtimes s " +
