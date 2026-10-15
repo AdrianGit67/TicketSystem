@@ -1,4 +1,4 @@
-﻿using TicketSystem.Infrastructure.Entities;
+﻿using TicketSystem.Infrastructure.Models;
 
 namespace TicketSystem.Infrastructure.Interfaces
 {

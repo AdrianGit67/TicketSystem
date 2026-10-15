@@ -1,5 +1,5 @@
 ﻿using MediatR;
-using TicketSystem.Infrastructure.Entities;
+using TicketSystem.Infrastructure.Models;
 using TicketSystem.Infrastructure.Interfaces;
 
 namespace TicketSystem.Application.Showtimes

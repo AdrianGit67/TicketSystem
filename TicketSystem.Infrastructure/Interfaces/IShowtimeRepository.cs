@@ -1,4 +1,4 @@
-﻿using TicketSystem.Infrastructure.Entities;
+﻿using TicketSystem.Infrastructure.Models;
 
 namespace TicketSystem.Infrastructure.Interfaces
 {
@@ -9,5 +9,6 @@ namespace TicketSystem.Infrastructure.Interfaces
         Task<IEnumerable<ShowtimeDetailsDTO>> GetShowtimesByMovieIdAsync(Guid movieId);
         Task<bool> DeleteShowtimeAsync(Guid showtimeId);
         Task<IEnumerable<ShowtimeDetailsDTO>> GetShowtimesByDateAsync(DateOnly? date);
+        Task<ShowtimeDTO> GetShowtimeById(Guid showtimeId);
     }
 }

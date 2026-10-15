@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace TicketSystem.Infrastructure.Entities
+namespace TicketSystem.Infrastructure.Models
 {
     public class TicketDTO
     {

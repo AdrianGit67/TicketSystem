@@ -3,7 +3,8 @@ using TicketSystem.Application;
 using TicketSystem.Application.Halls;
 using TicketSystem.Application.Movies;
 using TicketSystem.Application.Showtimes;
-using TicketSystem.Infrastructure.Entities;
+using TicketSystem.Application.Tickets;
+using TicketSystem.Infrastructure.Models;
 
 namespace TicketSystem.Api
 {
@@ -98,11 +99,15 @@ namespace TicketSystem.Api
         }
         public static WebApplication MapTicketEndpoints(this WebApplication app)
         {
-            app.MapPost("/tickets/reserve", async (ISender sender) =>
+            app.MapGet("/users/{userId}/tickets", async (ISender sender, string userId) =>
             {
+                var result = await sender.Send(new GetTicketsByUserIdQuery(userId));
+                return ResultCheck(result);
             });
-            app.MapPut("/tickets/cancel", async (ISender sender) =>
+            app.MapDelete("/tickets/{ticketId:guid}", async (ISender sender, Guid ticketId, string userId) =>
             {
+                var result = await sender.Send(new CancelTicketCommand(ticketId, userId));
+                return ResultCheck(result);
             });
             return app;
         }

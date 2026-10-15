@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Text;
-using TicketSystem.Infrastructure.Entities;
+using TicketSystem.Infrastructure.Models;
 using TicketSystem.Infrastructure.Interfaces;
 
 namespace TicketSystem.Infrastructure.Repositories
@@ -25,7 +25,7 @@ namespace TicketSystem.Infrastructure.Repositories
         }
         public async Task<IEnumerable<HallDTO>> GetAllAsync()
         {
-            var sql = "SELECT * FROM Halls";
+            var sql = "SELECT id, name, totalrows, seatsperrow FROM Halls";
             return await _connection.QueryAsync<HallDTO>(sql);
         }
 

@@ -1,7 +1,6 @@
 ﻿using Dapper;
-using Microsoft.VisualBasic;
 using System.Data;
-using TicketSystem.Infrastructure.Entities;
+using TicketSystem.Infrastructure.Models;
 using TicketSystem.Infrastructure.Interfaces;
 
 namespace TicketSystem.Infrastructure.Repositories
@@ -24,12 +23,12 @@ namespace TicketSystem.Infrastructure.Repositories
 
         public async Task<IEnumerable<MovieDTO>> GetAllAsync()
         {
-            var sql = "SELECT * FROM movies";
+            var sql = "SELECT id, title, durationminutes, agerestriction FROM movies";
             return await _connection.QueryAsync<MovieDTO>(sql);
         }
         public async Task<MovieDTO?> GetMovieByIdAsync(Guid movieId)
         {
-            var sql = "SELECT * FROM movies WHERE id = @MovieId";
+            var sql = "SELECT id, title, durationminutes, agerestriction FROM movies WHERE id = @MovieId";
             return await _connection.QuerySingleOrDefaultAsync<MovieDTO>(sql, new { MovieId = movieId });
         }
         public async Task<bool> UpdateMovieAsync(MovieDTO movie)

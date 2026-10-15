@@ -1,5 +1,5 @@
 ﻿
-namespace TicketSystem.Infrastructure.Entities
+namespace TicketSystem.Infrastructure.Models
 {
     public class MovieDTO
     {
