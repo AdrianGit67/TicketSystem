@@ -25,6 +25,11 @@ namespace TicketSystem.Application.Showtimes
         public async Task<Result<bool>> Handle(ReserveSeatsCommand request, CancellationToken cancellationToken)
         {
             var showtime = await _showtimeRepository.GetShowtimeById(request.ShowtimeId);
+            if (showtime == null)
+            {
+                _logger.LogWarning("Nie znaleziono seansu o Id { showtimeID}", request.ShowtimeId);
+                return Result<bool>.Fail("Nie znaleziono seansu", "Błąd danych");
+            }
             if (showtime.StartTime <= DateTime.UtcNow)
             {
                 _logger.LogWarning("Użytkownik { UserId} " +

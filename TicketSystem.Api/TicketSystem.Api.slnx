@@ -1,4 +1,5 @@
 <Solution>
+  <Project Path="../TicketSystem.Application.Tests/TicketSystem.Application.Tests.csproj" Id="93a54c75-e43f-4572-9193-d5c79e0d5270" />
   <Project Path="../TicketSystem.Application/TicketSystem.Application.csproj" />
   <Project Path="../TicketSystem.Infrastructure/TicketSystem.Infrastructure.csproj" />
   <Project Path="../TicketSystem.Migrator/TicketSystem.Migrator.csproj" />
