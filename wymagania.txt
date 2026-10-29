@@ -1,0 +1,14 @@
+- baza postgresql
+- migrator w osobnym projekcie a w tym samym rozwiązaniu
+- logika związana z zapytaniami sql w osobnym projekcie infrascructure
+- handlery do endpointow w osobnym projekcie application
+- logika dostępu aplikacja(program.cs) -> application -> infrastructure
+- w infrascture repozytoria w których będą zapytania sql
+- interfejsy repozutoriów 
+- w infrastrucutre maja być wszystkie potrzebne klasy DTO
+- klasa result która będzie sluzyc do walidacji endpointow
+- extension do endpointow aby odchodzić program.cs
+- tokeny JTW dla wrażliwych danych
+- jakies proste testy 
+- na pewnym momencie pracy zapakować aplikacje do docker compose 
+

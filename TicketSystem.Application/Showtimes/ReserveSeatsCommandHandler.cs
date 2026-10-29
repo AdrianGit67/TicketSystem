@@ -27,18 +27,17 @@ namespace TicketSystem.Application.Showtimes
             var showtime = await _showtimeRepository.GetShowtimeById(request.ShowtimeId);
             if (showtime == null)
             {
-                _logger.LogWarning("Nie znaleziono seansu o Id { showtimeID}", request.ShowtimeId);
+                _logger.LogWarning("Nie znaleziono seansu o Id {ShowtimeId}", request.ShowtimeId);
                 return Result<bool>.Fail("Nie znaleziono seansu", "Błąd danych");
             }
             if (showtime.StartTime <= DateTime.UtcNow)
             {
-                _logger.LogWarning("Użytkownik { UserId} " +
-                "przesłał puste żądanie rezerwacji na seans { ShowtimeId}.", request.UserId, request.ShowtimeId);
+                _logger.LogWarning("Użytkownik {UserId} próbował zarezerwować miejsca na seans {ShowtimeId}, który już się rozpoczął.", request.UserId, request.ShowtimeId);
                 return Result<bool>.Fail("Wybrany seans już trwa", "Błąd danych");
             }
             if (request.SeatsToReserve == null || !request.SeatsToReserve.Any())
             {
-                _logger.LogWarning("Użytkownik {UserId} przesłał zduplikowane miejsca w jednym żądaniu.", request.UserId);
+                _logger.LogWarning("Użytkownik {UserId} przesłał puste żądanie rezerwacji na seans {ShowtimeId}.", request.UserId, request.ShowtimeId);
                 return Result<bool>.Fail("Brak miejsc do rezerwacji", "Błąd danych");
             }
             var hall = await _hallRepository.GetHallByShowtimeIdAsync(request.ShowtimeId);

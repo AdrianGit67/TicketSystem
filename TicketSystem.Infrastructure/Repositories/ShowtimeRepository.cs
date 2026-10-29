@@ -1,6 +1,5 @@
 ﻿using Dapper;
 using System.Data;
-using System.Data.Common;
 using TicketSystem.Infrastructure.Models;
 using TicketSystem.Infrastructure.Interfaces;
 
@@ -51,13 +50,15 @@ namespace TicketSystem.Infrastructure.Repositories
                 "JOIN movies m on s.MovieId = m.Id " +
                 "JOIN halls h on s.HallId = h.Id " +
                 "WHERE s.starttime >= @StartOfDay AND s.starttime < @EndOfDay";
-            return await _connection.QueryAsync<ShowtimeDetailsDTO>(sql, new { Date = targetDate.ToDateTime(TimeOnly.MinValue)});
+            var startOfDay = targetDate.ToDateTime(TimeOnly.MinValue);
+            var endOfDay = startOfDay.AddDays(1);
+            return await _connection.QueryAsync<ShowtimeDetailsDTO>(sql, new { StartOfDay = startOfDay, EndOfDay = endOfDay });
         }
 
-        public async Task<ShowtimeDTO> GetShowtimeById(Guid showtimeId)
+        public async Task<ShowtimeDTO?> GetShowtimeById(Guid showtimeId)
         {
             var sql = "SELECT id, movieid, hallid, starttime, endtime, ticketprice FROM showtimes WHERE id = @showtimeId";
-            return await _connection.QuerySingleAsync<ShowtimeDTO>(sql, new { showtimeId });
+            return await _connection.QuerySingleOrDefaultAsync<ShowtimeDTO>(sql, new { showtimeId });
         }
     }
 }

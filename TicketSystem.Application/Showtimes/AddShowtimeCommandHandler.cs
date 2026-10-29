@@ -22,7 +22,7 @@ namespace TicketSystem.Application.Showtimes
             {
                 return Result<ShowtimeDTO>.Fail("Cena nie może być ujemna.", "Błąd danych");
             }
-            if(request.StartTime < DateTime.Now)
+            if(request.StartTime < DateTime.UtcNow)
             {
                 return Result<ShowtimeDTO>.Fail("Czas rozpoczęcia nie może być w przeszłości.", "Błąd danych");
             }
