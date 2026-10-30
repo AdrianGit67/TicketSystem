@@ -1,4 +1,4 @@
-﻿using TicketSystem.Infrastructure.Entities;
+﻿using TicketSystem.Infrastructure.Models;
 
 namespace TicketSystem.Infrastructure.Interfaces
 {
@@ -6,5 +6,7 @@ namespace TicketSystem.Infrastructure.Interfaces
     {
         Task<Guid> AddAsync(HallDTO hall);
         Task<IEnumerable<HallDTO>> GetAllAsync();
+        Task<bool> IdExistsAsync(Guid hallId);
+        Task<HallDTO?> GetHallByShowtimeIdAsync(Guid showtimeId);
     }
 }

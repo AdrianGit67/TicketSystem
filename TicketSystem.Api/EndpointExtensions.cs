@@ -2,7 +2,9 @@
 using TicketSystem.Application;
 using TicketSystem.Application.Halls;
 using TicketSystem.Application.Movies;
-using TicketSystem.Infrastructure.Entities;
+using TicketSystem.Application.Showtimes;
+using TicketSystem.Application.Tickets;
+using TicketSystem.Infrastructure.Models;
 
 namespace TicketSystem.Api
 {
@@ -62,21 +64,50 @@ namespace TicketSystem.Api
         }
         public static WebApplication MapShowtimeEndpoints(this WebApplication app)
         {
+            app.MapPost("/showtimes", async (AddShowtimeCommand command, ISender sender) =>
+            {
+                var result = await sender.Send(command);
+                return ResultCheck(result);
+            });
             app.MapGet("/movies/{movieId:guid}/showtimes", async (ISender sender, Guid movieId) =>
             {
+                var result = await sender.Send(new GetShowtimeByMovieIdQuery(movieId));
+                return ResultCheck(result);
             });
-            app.MapPost("/showtimes", async (ISender sender) =>
+            app.MapDelete("/showtimes/{showtimeId:guid}", async (ISender sender, Guid showtimeId) =>
             {
+                var result = await sender.Send(new DeleteShowtimeCommand(showtimeId));
+                return ResultCheck(result);
+            });
+            app.MapGet("/showtimes", async (ISender sender, DateOnly? date = null) =>
+            {
+                var result = await sender.Send(new GetShowtimesByDateQuery(date));
+                return ResultCheck(result);
+            });
+            app.MapGet("/showtimes/{showtimeId:guid}/seats", async (ISender sender, Guid showtimeId) =>
+            {
+                var result = await sender.Send(new GetSeatsByShowtimeIdQuery(showtimeId));
+                return ResultCheck(result);
+            });
+            app.MapPost("/showtimes/{showtimeId:guid}/tickets", async (ISender sender, Guid showtimeId, ReserveSeatsRequest request) =>
+            {
+                var command = new ReserveSeatsCommand(showtimeId, request.UserId, request.SeatsToReserve);
+                var result = await sender.Send(command);
+                return ResultCheck(result);
             });
             return app;
         }
         public static WebApplication MapTicketEndpoints(this WebApplication app)
         {
-            app.MapPost("/tickets/reserve", async (ISender sender) =>
+            app.MapGet("/users/{userId}/tickets", async (ISender sender, string userId) =>
             {
+                var result = await sender.Send(new GetTicketsByUserIdQuery(userId));
+                return ResultCheck(result);
             });
-            app.MapPut("/tickets/cancel", async (ISender sender) =>
+            app.MapDelete("/tickets/{ticketId:guid}", async (ISender sender, Guid ticketId, string userId) =>
             {
+                var result = await sender.Send(new CancelTicketCommand(ticketId, userId));
+                return ResultCheck(result);
             });
             return app;
         }
