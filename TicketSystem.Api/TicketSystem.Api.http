@@ -1,6 +1,55 @@
-@TicketSystem.Api_HostAddress = http://localhost:5120
+@api = http://localhost:5120
+@keycloak = http://192.168.1.8:8080/realms/kino
 
-GET {{TicketSystem.Api_HostAddress}}/weatherforecast/
-Accept: application/json
+### Logowanie: admin1
+# @name loginAdmin
+POST {{keycloak}}/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
 
-###
+grant_type=password&client_id=kino-cli&username=admin1&password=Admin123!
+
+### Logowanie: klient1
+# @name loginKlient
+POST {{keycloak}}/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password&client_id=kino-cli&username=klient1&password=Klient123!
+
+### Publiczny: repertuar (bez tokena, oczekiwane 200)
+GET {{api}}/movies
+
+### Admin: dodaj film (oczekiwane 200)
+POST {{api}}/movies
+Authorization: Bearer {{loginAdmin.response.body.$.access_token}}
+Content-Type: application/json
+
+{
+  "title": "Diuna",
+  "durationMinutes": 155,
+  "ageRestriction": 12
+}
+
+### Klient próbuje dodać film (oczekiwane 403)
+POST {{api}}/movies
+Authorization: Bearer {{loginKlient.response.body.$.access_token}}
+Content-Type: application/json
+
+{
+  "title": "Nie powinno się udać",
+  "durationMinutes": 100,
+  "ageRestriction": 0
+}
+
+### Bez tokena (oczekiwane 401)
+POST {{api}}/movies
+Content-Type: application/json
+
+{
+  "title": "Też nie",
+  "durationMinutes": 100,
+  "ageRestriction": 0
+}
+
+### Klient: moje bilety
+GET {{api}}/users/me/tickets
+Authorization: Bearer {{loginKlient.response.body.$.access_token}}

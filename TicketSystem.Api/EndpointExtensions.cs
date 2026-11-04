@@ -5,6 +5,7 @@ using TicketSystem.Application.Movies;
 using TicketSystem.Application.Showtimes;
 using TicketSystem.Application.Tickets;
 using TicketSystem.Infrastructure.Models;
+using System.Security.Claims;
 
 namespace TicketSystem.Api
 {
@@ -30,7 +31,7 @@ namespace TicketSystem.Api
             {
                 var result = await sender.Send(command);
                 return ResultCheck(result);
-            });
+            }).RequireAuthorization("Admin");
             app.MapGet("/movies/{movieId:guid}", async (ISender sender, Guid movieId) =>
             {
                 var result = await sender.Send(new GetMovieByIdQuery(movieId));
@@ -40,12 +41,12 @@ namespace TicketSystem.Api
             {
                 var result = await sender.Send(new UpdateMovieCommand(movie.Id = movieId, movie.Title, movie.DurationMinutes, movie.AgeRestriction));
                 return ResultCheck(result);
-            });
+            }).RequireAuthorization("Admin");
             app.MapDelete("/movies/{movieId:guid}", async (ISender sender, Guid movieId) =>
             {
                 var result = await sender.Send(new DeleteMovieCommand(movieId));
                 return ResultCheck(result);
-            });
+            }).RequireAuthorization("Admin");
             return app;
         }
         public static WebApplication MapHallsEndpoints(this WebApplication app)
@@ -54,7 +55,7 @@ namespace TicketSystem.Api
             {
                 var result = await sender.Send(command);
                 return ResultCheck(result);
-            });
+            }).RequireAuthorization("Admin");
             app.MapGet("/halls", async (ISender sender) =>
             {
                 var result = await sender.Send(new GetAllHallsQuery());
@@ -68,7 +69,7 @@ namespace TicketSystem.Api
             {
                 var result = await sender.Send(command);
                 return ResultCheck(result);
-            });
+            }).RequireAuthorization("Admin");
             app.MapGet("/movies/{movieId:guid}/showtimes", async (ISender sender, Guid movieId) =>
             {
                 var result = await sender.Send(new GetShowtimeByMovieIdQuery(movieId));
@@ -78,7 +79,7 @@ namespace TicketSystem.Api
             {
                 var result = await sender.Send(new DeleteShowtimeCommand(showtimeId));
                 return ResultCheck(result);
-            });
+            }).RequireAuthorization("Admin");
             app.MapGet("/showtimes", async (ISender sender, DateOnly? date = null) =>
             {
                 var result = await sender.Send(new GetShowtimesByDateQuery(date));
@@ -89,23 +90,26 @@ namespace TicketSystem.Api
                 var result = await sender.Send(new GetSeatsByShowtimeIdQuery(showtimeId));
                 return ResultCheck(result);
             });
-            app.MapPost("/showtimes/{showtimeId:guid}/tickets", async (ISender sender, Guid showtimeId, ReserveSeatsRequest request) =>
+            app.MapPost("/showtimes/{showtimeId:guid}/tickets", async (ISender sender, Guid showtimeId, ReserveSeatsRequest request, ClaimsPrincipal user) =>
             {
-                var command = new ReserveSeatsCommand(showtimeId, request.UserId, request.SeatsToReserve);
+                var userId = user.FindFirst("sub")!.Value;
+                var command = new ReserveSeatsCommand(showtimeId, userId, request.SeatsToReserve);
                 var result = await sender.Send(command);
                 return ResultCheck(result);
-            });
+            }).RequireAuthorization("Client");
             return app;
         }
         public static WebApplication MapTicketEndpoints(this WebApplication app)
         {
-            app.MapGet("/users/{userId}/tickets", async (ISender sender, string userId) =>
+            app.MapGet("/users/me/tickets", async (ISender sender, ClaimsPrincipal user) =>
             {
+                var userId = user.FindFirst("sub")!.Value;
                 var result = await sender.Send(new GetTicketsByUserIdQuery(userId));
                 return ResultCheck(result);
             });
-            app.MapDelete("/tickets/{ticketId:guid}", async (ISender sender, Guid ticketId, string userId) =>
+            app.MapDelete("/tickets/{ticketId:guid}", async (ISender sender, Guid ticketId, ClaimsPrincipal user) =>
             {
+                var userId = user.FindFirst("sub")!.Value;
                 var result = await sender.Send(new CancelTicketCommand(ticketId, userId));
                 return ResultCheck(result);
             });
