@@ -4,9 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Cinema ticket system: ASP.NET Core minimal API on .NET 10, PostgreSQL, Keycloak for auth. University project for a "Wirtualizacja i konteneryzacja" course. `wymagania.txt` (Polish) lists the required architecture; lecture slides with the expected Docker/Compose conventions are in `wykładyDocker/`. Code, messages and comments are in Polish.
+Cinema ticket system: ASP.NET Core minimal API on .NET 10, PostgreSQL, Keycloak for auth. University project for a "Wirtualizacja i konteneryzacja" course. `wymagania.txt` is the user's own rough checklist, not a spec from the lecturer, so don't treat it as requirements; lecture slides with the expected Docker/Compose conventions are in `wykładyDocker/`. Code, messages and comments are in Polish.
 
-The user is learning: by default explain changes and show code in chat with where it goes, and let them apply it. Edit files directly only when they ask.
+The user is learning. Default mode: show one simplest complete example in chat (where it goes + line-by-line explanation), then for the remaining pieces describe only what they must do/check and let the user write the logic. Give more code only when they ask for help. Edit files directly only when they ask.
 
 ## Commands
 
@@ -24,7 +24,7 @@ On Windows PowerShell 5.1 use `curl.exe`, not `curl` (alias of Invoke-WebRequest
 
 ## Architecture
 
-Layering is fixed by the requirements: `Api` → `Application` → `Infrastructure` (Api never references Infrastructure types directly except DI registration in `Program.cs`).
+Layering: `Api` → `Application` → `Infrastructure` (Api never references Infrastructure types directly except DI registration in `Program.cs`).
 
 - **Api** (`TicketSystem.Api`): `Program.cs` wires DI, NLog, JWT and policies; all routes are in `EndpointExtensions.cs` (`MapMovieEndpoints`, `MapShowtimeEndpoints`, …). Every endpoint sends a MediatR request and passes the result through `ResultCheck`, which maps any `Result.Fail` to **400** (including "not found" and empty lists).
 - **Application**: one file per use case containing the `record` command/query *and* its handler (e.g. `Showtimes/ReserveSeatsCommandHandler.cs` also defines `ReserveSeatsRequest` used as the HTTP body). Input validation lives inside handlers and returns `Result<T>.Fail(message, errors)`; there is no FluentValidation. `Behaviors/LoggingBehavior` is a MediatR pipeline behavior logging every request.
