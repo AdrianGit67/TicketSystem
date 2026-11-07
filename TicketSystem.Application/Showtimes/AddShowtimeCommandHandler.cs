@@ -5,7 +5,7 @@ using TicketSystem.Infrastructure.Interfaces;
 namespace TicketSystem.Application.Showtimes
 {
     public record AddShowtimeCommand(Guid MovieId, Guid HallId, DateTime StartTime, double TicketPrice) : IRequest<Result<ShowtimeDTO>>;
-    internal class AddShowtimeCommandHandler : IRequestHandler<AddShowtimeCommand, Result<ShowtimeDTO>>
+    public class AddShowtimeCommandHandler : IRequestHandler<AddShowtimeCommand, Result<ShowtimeDTO>>
     {
         readonly IShowtimeRepository _showtimeRepository;
         readonly IMovieRepository _movieRepository;

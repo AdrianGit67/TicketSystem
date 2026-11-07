@@ -7,7 +7,7 @@ namespace TicketSystem.Application.Showtimes
 {
     public record SeatSelection(int RowNumber, int SeatNumber);
     public record ReserveSeatsCommand(Guid ShowtimeId, string UserId, List<SeatSelection> SeatsToReserve) : IRequest<Result<bool>>;
-    public record ReserveSeatsRequest(string UserId, List<SeatSelection> SeatsToReserve);
+    public record ReserveSeatsRequest(List<SeatSelection> SeatsToReserve);
     public class ReserveSeatsCommandHandler : IRequestHandler<ReserveSeatsCommand, Result<bool>>
     {
         readonly IHallRepository _hallRepository;

@@ -3,6 +3,7 @@
     <File Path="../.env.example" />
     <File Path="../compose.yaml" />
   </Folder>
+  <Project Path="../TicketSystem.Api.Tests/TicketSystem.Api.Tests.csproj" Id="cf2e6f74-df67-4caf-9d12-3d6b96ad05e7" />
   <Project Path="../TicketSystem.Application.Tests/TicketSystem.Application.Tests.csproj" Id="93a54c75-e43f-4572-9193-d5c79e0d5270" />
   <Project Path="../TicketSystem.Application/TicketSystem.Application.csproj" />
   <Project Path="../TicketSystem.Infrastructure/TicketSystem.Infrastructure.csproj" />

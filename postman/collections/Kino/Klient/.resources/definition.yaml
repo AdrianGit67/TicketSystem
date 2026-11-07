@@ -1,0 +1,37 @@
+$kind: collection
+auth:
+  - id: d8b81905-6f62-4d53-b0c4-27446cdf9056
+    type: oauth2
+    name: OAuth 2.0
+    credentials:
+      - key: token_id
+        value: 32c6649f-2c6e-4910-9d68-16ba5b20e2dc
+      - key: tokenType
+        value: Bearer
+      - key: accessToken
+        value: eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJRby1JN05Fb2M5X1RzclBKZlZ3Zjc3NGNRVU12Q0xYWS1jTkVILUMxbWljIn0.eyJleHAiOjE3OTM4MDU0NDksImlhdCI6MTc5MzgwNTE0OSwianRpIjoib25ydHJ0OjgwNGUyMzg4LWVjNTUtNjk0ZC03OTg3LWRhMDJlZTZiMGNmMCIsImlzcyI6Imh0dHA6Ly8xOTIuMTY4LjEuODo4MDgwL3JlYWxtcy9raW5vIiwiYXVkIjpbInRpY2tldC1hcGkiLCJhY2NvdW50Il0sInN1YiI6Ijc0ZmUyOWNlLWRlNzktNGQ4MS1hOWRjLWJjZDBiZTc0ZDAwNSIsInR5cCI6IkJlYXJlciIsImF6cCI6Imtpbm8tY2xpIiwic2lkIjoiN2U2YjAxYTUtNzgxOS00NTMxLTkxMDUtN2I4ODdjNWYzYmQ2IiwiYWNyIjoiMSIsImFsbG93ZWQtb3JpZ2lucyI6WyIvKiJdLCJyZWFsbV9hY2Nlc3MiOnsicm9sZXMiOlsib2ZmbGluZV9hY2Nlc3MiLCJjbGllbnQiLCJ1bWFfYXV0aG9yaXphdGlvbiIsImRlZmF1bHQtcm9sZXMta2lubyJdfSwicmVzb3VyY2VfYWNjZXNzIjp7ImFjY291bnQiOnsicm9sZXMiOlsibWFuYWdlLWFjY291bnQiLCJtYW5hZ2UtYWNjb3VudC1saW5rcyIsInZpZXctcHJvZmlsZSJdfX0sInNjb3BlIjoicHJvZmlsZSBlbWFpbCIsImVtYWlsX3ZlcmlmaWVkIjpmYWxzZSwicm9sZXMiOlsib2ZmbGluZV9hY2Nlc3MiLCJjbGllbnQiLCJ1bWFfYXV0aG9yaXphdGlvbiIsImRlZmF1bHQtcm9sZXMta2lubyJdLCJuYW1lIjoiSmFuIEtvd2Fsc2tpIiwicHJlZmVycmVkX3VzZXJuYW1lIjoia2xpZW50MSIsImdpdmVuX25hbWUiOiJKYW4iLCJmYW1pbHlfbmFtZSI6Iktvd2Fsc2tpIiwiZW1haWwiOiJrbGllbnQxQGtpbm8ubG9jYWwifQ.QcPZ58CBhc7fW81F2oA5CXE52-fmz0qxNV8mGDAgEHS-SzHcDaUf68CmQAoiLDfd6miP-MqjuzA2B4da2ZkO9kFX7hcBZ7RzDwLLqxumFq6qIMLvtOf8A-gKnT74BAWetfBDXx2VYoCxnZadacmyRxisNwOyS1QXXC4nkZ6yRFadbkQuuvUlwIRs-JP0oCAh-hyAjDvrh6MWGNNpIxKVd-CtzvGJKclYSHOyfSOJxXG_AYtiqvuoGIVKCd7aeb7YFFkhB9_NLV_3KQiM7RH9RJM3lISDPIpnR9uo1YrFHBksiVjjvw9r38BhaCMqnAgwTYqHjw0mdnzaz89DFPEg5A
+      - key: expires_in
+        value: 300
+      - key: timestamp
+        value: 1793805149823
+      - key: addTokenTo
+        value: header
+      - key: grant_type
+        value: password_credentials
+      - key: tokenName
+        value: klient1
+      - key: accessTokenUrl
+        value: http://192.168.1.8:8080/realms/kino/protocol/openid-connect/token
+      - key: clientId
+        value: kino-cli
+      - key: username
+        value: klient1
+      - key: id
+        value: folder/2DB101dF9Af0B349eBE4Ca31/85558fa5-5600-46b8-8f59-b1e671172a63
+      - key: password
+        value: Klient123!
+      - key: client_authentication
+        value: body
+      - key: id
+        value: folder/2DB101dF9Af0B349eBE4Ca31/85558fa5-5600-46b8-8f59-b1e671172a63
+order: 4000

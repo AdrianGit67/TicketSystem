@@ -1,0 +1,15 @@
+$kind: http-request
+url: http://localhost:5120/halls
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"name\": \"Sala 1\",\r
+
+    \  \"totalRows\": 10,\r
+
+    \  \"seatsPerRow\": 12\r
+
+    }"
+order: 2000
