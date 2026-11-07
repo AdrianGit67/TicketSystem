@@ -106,13 +106,13 @@ namespace TicketSystem.Api
                 var userId = user.FindFirst("sub")!.Value;
                 var result = await sender.Send(new GetTicketsByUserIdQuery(userId));
                 return ResultCheck(result);
-            });
+            }).RequireAuthorization("Client");
             app.MapDelete("/tickets/{ticketId:guid}", async (ISender sender, Guid ticketId, ClaimsPrincipal user) =>
             {
                 var userId = user.FindFirst("sub")!.Value;
                 var result = await sender.Send(new CancelTicketCommand(ticketId, userId));
                 return ResultCheck(result);
-            });
+            }).RequireAuthorization("Client");
             return app;
         }
     }
