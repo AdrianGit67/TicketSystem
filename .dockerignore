@@ -1,0 +1,14 @@
+**/bin/
+**/obj/
+.git
+.vs
+.env
+.postman/
+postman/
+wymagania.txt
+wykładyDocker/
+TicketSystem.Api.Tests/
+TicketSystem.Application.Tests/
+compose.yaml
+.env.example
+CLAUDE.md
