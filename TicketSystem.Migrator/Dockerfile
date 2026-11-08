@@ -15,5 +15,5 @@ LABEL org.opencontainers.image.title="ticket-api-migrator" \
       org.opencontainers.image.version="1.0.0" \
       org.opencontainers.image.authors="Adrian Cydejko <cydej2005@gmail.com>" \
       org.opencontainers.image.souce="https://github.com/AdrianGit67/TicketSystem.Api"
-USER $APP_UID
+USER $APP_UID 
 CMD ["dotnet", "TicketSystem.Migrator.dll"]
