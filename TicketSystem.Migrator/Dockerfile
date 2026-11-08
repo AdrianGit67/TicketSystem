@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+rFROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
 COPY TicketSystem.Migrator/TicketSystem.Migrator.csproj TicketSystem.Migrator/
@@ -14,6 +14,6 @@ LABEL org.opencontainers.image.title="ticket-api-migrator" \
       org.opencontainers.image.description="Migrator API systemu rezerwacji biletow kinowych" \
       org.opencontainers.image.version="1.0.0" \
       org.opencontainers.image.authors="Adrian Cydejko <cydej2005@gmail.com>" \
-      org.opencontainers.image.souce="https://github.com/AdrianGit67/TicketSystem.Api"
+      org.opencontainers.image.source="https://github.com/AdrianGit67/TicketSystem.Api"
 USER $APP_UID 
 CMD ["dotnet", "TicketSystem.Migrator.dll"]
