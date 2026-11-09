@@ -37,6 +37,56 @@ services:
         condition: service_healthy
     networks:
       - kino_net
+  migrator:
+    build:
+      context: .
+      dockerfile: TicketSystem.Migrator/Dockerfile
+    image: "ticket-api-migrator:1.0"
+    container_name: "ticket-api-migrator"
+    environment:
+      ConnectionStrings__DefaultConnection: "Host=kino-db;Port=5432;Database=${KINO_DB_NAME};Username=${KINO_DB_USER};Password=${KINO_DB_PASSWORD}"
+    depends_on:
+      kino-db:
+        condition: service_healthy
+    networks:
+      - kino_net
+  kino-db:
+    image: "postgres:${PG_VERSION}" 
+    container_name: "kino-db"
+    restart: always
+    environment:
+      POSTGRES_DB: ${KINO_DB_NAME}
+      POSTGRES_USER: ${KINO_DB_USER}
+      POSTGRES_PASSWORD: ${KINO_DB_PASSWORD}
+    volumes:
+      - kino_db_data:/var/lib/postgresql/data:rw
+    networks: 
+      - kino_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${KINO_DB_USER} -d ${KINO_DB_NAME}"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+  api:
+    build: 
+      context: .
+      dockerfile: TicketSystem.Api/Dockerfile
+    image: "ticket-api:1.0"
+    container_name: "ticket-api"
+    restart: always
+    environment:
+      ConnectionStrings__DefaultConnection: "Host=kino-db;Port=5432;Database=${KINO_DB_NAME};Username=${KINO_DB_USER};Password=${KINO_DB_PASSWORD}"
+      Keycloak__Authority: ${KC_AUTHORITY}
+    ports: 
+      - "5000:8080"
+    networks:
+      - kino_net
+    depends_on:
+      migrator:
+        condition: service_completed_successfully
+      keycloak:
+        condition: service_started
+    
 
 networks:
   kino_net:
@@ -44,4 +94,5 @@ networks:
 
 volumes:
   keycloak_db_data:
+  kino_db_data:
 ...
