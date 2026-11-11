@@ -4,7 +4,7 @@ using TicketSystem.Infrastructure.Interfaces;
 
 namespace TicketSystem.Application.Movies
 {
-    public record AddMovieCommand(string Title, int DurationMinutes, int AgeRestriction) : IRequest<Result<MovieDTO>>;
+    public record AddMovieCommand(string Title, int DurationMinutes, int AgeRestriction, string PosterUrl) : IRequest<Result<MovieDTO>>;
     public class AddMovieCommandHandler : IRequestHandler<AddMovieCommand, Result<MovieDTO>>
     {
         readonly IMovieRepository _repository;
@@ -28,11 +28,20 @@ namespace TicketSystem.Application.Movies
             {
                 return Result<MovieDTO>.Fail("Niepoprawna wartość ograniczenia wiekowego", "Niepoprawny format danych");
             }
-            var movie = new MovieDTO
+            if (string.IsNullOrWhiteSpace(request.PosterUrl) || (!request.PosterUrl.StartsWith("http://") && !request.PosterUrl.StartsWith("https://")))
             {
+                return Result<MovieDTO>.Fail("Niepoprawny format danych dla adresu URL plakatu", "Niepoprawny format danych");
+            }
+            if (request.PosterUrl.Length > 255)
+            {
+                return Result<MovieDTO>.Fail("Adres URL plakatu jest zbyt długi", "Niepoprawny format danych");
+            }
+            var movie = new MovieDTO
+            { 
                 Title = title,
                 DurationMinutes = request.DurationMinutes,
-                AgeRestriction = request.AgeRestriction
+                AgeRestriction = request.AgeRestriction,
+                PosterUrl = request.PosterUrl
             };
             var id = await _repository.AddAsync(movie);
             movie.Id = id;

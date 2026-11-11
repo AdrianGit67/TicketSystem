@@ -1,4 +1,4 @@
 $kind: http-request
-url: http://localhost:5120/movies/6cb2b583-2a12-4866-8f92-34f7912621a7
+url: http://192.168.1.8:5000/movies/e4656d52-178c-4917-8ea3-75f9f71d1c65
 method: DELETE
 order: 4000

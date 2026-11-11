@@ -4,7 +4,7 @@ using TicketSystem.Infrastructure.Interfaces;
 
 namespace TicketSystem.Application.Movies
 {
-    public record UpdateMovieCommand(Guid Id, string Title, int DurationMinutes, int AgeRestriction) : IRequest<Result<MovieDTO>>;
+    public record UpdateMovieCommand(Guid Id, string Title, int DurationMinutes, int AgeRestriction, string PosterUrl) : IRequest<Result<MovieDTO>>;
     public class UpdateMovieCommandHandler : IRequestHandler<UpdateMovieCommand, Result<MovieDTO>>
     {
         readonly IMovieRepository _repository;
@@ -28,12 +28,17 @@ namespace TicketSystem.Application.Movies
             {
                 return Result<MovieDTO>.Fail("Niepoprawna kategoria wiekowa", "Niepoprawny format danych");
             }
+            if (request.PosterUrl == "" || string.IsNullOrWhiteSpace(request.PosterUrl))
+            {
+                return Result<MovieDTO>.Fail("Niepoprawny format danych dla adresu URL plakatu", "Niepoprawny format danych");
+            }
             var movie = new MovieDTO
             {
                 Id = request.Id,
                 Title = request.Title.Trim(),
                 DurationMinutes = request.DurationMinutes,
-                AgeRestriction = request.AgeRestriction
+                AgeRestriction = request.AgeRestriction,
+                PosterUrl = request.PosterUrl
             };
             var updated = await _repository.UpdateMovieAsync(movie);
             if(updated)

@@ -39,7 +39,7 @@ namespace TicketSystem.Api
             });
             app.MapPut("/movies/{movieId:guid}", async (ISender sender, Guid movieId, MovieDTO movie) =>
             {
-                var result = await sender.Send(new UpdateMovieCommand(movie.Id = movieId, movie.Title, movie.DurationMinutes, movie.AgeRestriction));
+                var result = await sender.Send(new UpdateMovieCommand(movie.Id = movieId, movie.Title, movie.DurationMinutes, movie.AgeRestriction, movie.PosterUrl));
                 return ResultCheck(result);
             }).RequireAuthorization("Admin");
             app.MapDelete("/movies/{movieId:guid}", async (ISender sender, Guid movieId) =>

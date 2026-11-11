@@ -15,20 +15,20 @@ namespace TicketSystem.Infrastructure.Repositories
         public async Task<Guid> AddAsync(MovieDTO movie)
         {
             movie.Id = Guid.NewGuid();
-            var sql = @"INSERT INTO movies (id, title, durationminutes, agerestriction)
-                            VALUES (@Id, @Title, @DurationMinutes, @AgeRestriction)
+            var sql = @"INSERT INTO movies (id, title, durationminutes, agerestriction, posterurl)
+                            VALUES (@Id, @Title, @DurationMinutes, @AgeRestriction, @PosterUrl)
                             RETURNING id;";
             return await _connection.QuerySingleAsync<Guid>(sql, movie);
         }
 
         public async Task<IEnumerable<MovieDTO>> GetAllAsync()
         {
-            var sql = "SELECT id, title, durationminutes, agerestriction FROM movies";
+            var sql = "SELECT id, title, durationminutes, agerestriction, posterurl FROM movies";
             return await _connection.QueryAsync<MovieDTO>(sql);
         }
         public async Task<MovieDTO?> GetMovieByIdAsync(Guid movieId)
         {
-            var sql = "SELECT id, title, durationminutes, agerestriction FROM movies WHERE id = @MovieId";
+            var sql = "SELECT id, title, durationminutes, agerestriction, posterurl FROM movies WHERE id = @MovieId";
             return await _connection.QuerySingleOrDefaultAsync<MovieDTO>(sql, new { MovieId = movieId });
         }
         public async Task<bool> UpdateMovieAsync(MovieDTO movie)
@@ -36,7 +36,8 @@ namespace TicketSystem.Infrastructure.Repositories
             var sql = @"UPDATE movies
                             SET title = @Title,
                             durationminutes = @DurationMinutes,
-                            agerestriction = @AgeRestriction
+                            agerestriction = @AgeRestriction,
+                            posterurl = @PosterUrl
                             WHERE id = @Id";
             var rowsAffected = await _connection.ExecuteAsync(sql, movie);
             return rowsAffected > 0;
