@@ -1,15 +1,15 @@
 $kind: http-request
-url: http://localhost:5120/movies
+url: http://192.168.1.8:5000/movies
 method: POST
 body:
   type: json
   content: "{\r
 
-    \  \"title\": \"Diuna\",\r
+    \  \"title\": \"Minionki\",\r
 
-    \  \"durationMinutes\": 155,\r
+    \  \"durationMinutes\": 120,\r
 
-    \  \"ageRestriction\": 12\r
+    \  \"ageRestriction\": 0\r
 
     }"
 order: 1000

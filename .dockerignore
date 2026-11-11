@@ -11,4 +11,5 @@ TicketSystem.Api.Tests/
 TicketSystem.Application.Tests/
 compose.yaml
 .env.example
+keycloak/
 CLAUDE.md
