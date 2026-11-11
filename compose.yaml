@@ -21,7 +21,7 @@ services:
   keycloak:
     image: "quay.io/keycloak/keycloak:${KC_VERSION}"
     container_name: "keycloak"
-    command: [start-dev --import-realm]
+    command: ["start-dev", "--import-realm"]
     restart: always
     environment:
       KC_DB: postgres
