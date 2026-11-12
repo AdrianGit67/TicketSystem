@@ -1,0 +1,17 @@
+$kind: http-request
+url: http://localhost:5120/showtimes
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"movieId\": \"6566bc4a-f8cd-403f-84ff-b94bc5789281\",\r
+
+    \  \"hallId\": \"b95f1a9a-d16f-4fed-a409-aab600a350b6\",\r
+
+    \  \"startTime\": \"2026-11-20T17:00:00Z\",\r
+
+    \  \"ticketPrice\": 25.00\r
+
+    }"
+order: 2000

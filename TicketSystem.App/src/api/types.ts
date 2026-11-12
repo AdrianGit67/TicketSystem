@@ -1,0 +1,24 @@
+export const API_URL = process.env.EXPO_PUBLIC_API_URL;
+
+export type Movie = {
+    id: string;
+    title: string;
+    durationMinutes: number;
+    ageRestriction: number;
+    posterUrl: string;
+};
+
+export type ApiResult<T> = {
+    success: boolean;
+    message: string;
+    errors: string[];
+    data: T | null;
+};
+
+export type ShowtimeDetails = {
+    id: string;
+    title: string;
+    name: string;
+    startTime: string;
+    ticketPrice: number;
+};

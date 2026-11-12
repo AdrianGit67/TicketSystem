@@ -1,0 +1,17 @@
+$kind: http-request
+url: http://192.168.1.8:5000/movies
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"title\": \"Diuna\",\r
+
+    \  \"durationMinutes\": 155,\r
+
+    \  \"ageRestriction\": 16,\r
+
+    \  \"posterUrl\": \"https://a.allegroimg.com/original/11ccb3/cec91a3748bb96b5bb0553da61b0/Plakat-na-sciane-Dune-Diuna-Czesc-druga-film-ROZNE-ROZMIARY-100x70-cm\"\r
+
+    }"
+order: 1000

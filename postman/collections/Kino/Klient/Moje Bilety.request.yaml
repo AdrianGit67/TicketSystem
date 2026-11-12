@@ -1,4 +1,0 @@
-$kind: http-request
-url: http://localhost:5120/users/me/tickets
-method: GET
-order: 3000

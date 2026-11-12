@@ -1,22 +1,9 @@
+import { API_URL, ApiResult, Movie } from "@/api/types";
 import { colors } from "@/constants/theme";
+import { Image } from "expo-image";
+import { Link } from "expo-router";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, FlatList, StyleSheet, Text, View } from "react-native";
-
-const API_URL = process.env.EXPO_PUBLIC_API_URL;
-
-type Movie = {
-  id: string;
-  title: string;
-  durationMinutes: number;
-  ageRestriction: number;
-};
-
-type ApiResult<T> = {
-  success: boolean;
-  message: string;
-  errors: string[];
-  data: T | null;
-};
+import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text } from "react-native";
 
 export default function MoviesScreen() {
   const [movies, setMovies] = useState<Movie[]>([]);
@@ -54,11 +41,20 @@ export default function MoviesScreen() {
     <FlatList
       data={movies}
       keyExtractor={(movie) => movie.id}
+      contentContainerStyle={styles.list}
       renderItem={({ item }) => (
-        <View style={styles.card}>
-          <Text style={styles.title}>{item.title}</Text>
-          <Text>{item.durationMinutes} min · od {item.ageRestriction} lat</Text>
-        </View>
+        <Link href={{ pathname: "/movies/[id]", params: { id: item.id } }} asChild>
+          <Pressable style={styles.card}>
+            <Image 
+              source={{ uri: item.posterUrl }}
+              style={styles.poster}
+              contentFit="cover"
+              transition={200}
+              accessibilityLabel={`Plakat filmu ${item.title}`}
+            />
+            <Text style={styles.title}>{item.title}</Text>
+          </Pressable>
+        </Link>
       )}
     />
   );
@@ -66,6 +62,16 @@ export default function MoviesScreen() {
 
 const styles = StyleSheet.create({
   center: { flex: 1, textAlign: "center", marginTop: 40 },
-  card: { padding: 16, borderBottomWidth: 1, borderColor: colors.border },
-  title: { fontSize: 18, fontWeight: "bold", color: colors.primary },
+  card: {
+  flexDirection: "row",
+  alignItems: "center",
+  gap: 12,
+  padding: 12,
+  borderRadius: 12,
+  backgroundColor: colors.background,
+  boxShadow: "0 2px 8px rgba(0, 0, 0, 0.12)",
+  },
+  list: { padding: 16, gap: 12 },
+  poster: { width: 60, height: 90, borderRadius: 4, backgroundColor: colors.border },
+  title: { flex: 1, fontSize: 18, fontWeight: "bold", color: colors.primary },
 });

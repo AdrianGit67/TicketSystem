@@ -1,5 +1,5 @@
 $kind: http-request
-url: http://localhost:5120/showtimes/cc29a04a-76e0-4d84-845f-c0de842d9611/tickets
+url: http://192.168.1.8:5000/showtimes/cc29a04a-76e0-4d84-845f-c0de842d9611/tickets
 method: POST
 body:
   type: json

@@ -26,7 +26,12 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 builder.Services.AddAuthorizationBuilder()
     .AddPolicy("Admin", policy => policy.RequireRole("admin"))
     .AddPolicy("Client", policy => policy.RequireRole("client"));
-
+builder.Services.AddCors(options => 
+    options.AddDefaultPolicy(policy => policy
+        .WithOrigins(builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [])
+        .AllowAnyHeader().AllowAnyMethod()
+    )
+);
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 builder.Services.AddScoped<IDbConnection>(sp => new NpgsqlConnection(connectionString));
 builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(TicketSystem.Application.ApplicationAssemblyMarker).Assembly));
@@ -36,6 +41,7 @@ builder.Services.AddScoped<IHallRepository, HallRepository>();
 builder.Services.AddScoped<IShowtimeRepository, ShowtimeRepository>();
 builder.Services.AddScoped<ITicketRepository, TicketRepository>();
 var app = builder.Build();
+app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();
 if (app.Environment.IsDevelopment())

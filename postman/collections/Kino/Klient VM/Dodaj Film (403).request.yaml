@@ -5,11 +5,11 @@ body:
   type: json
   content: "{\r
 
-    \  \"title\": \"Minionki\",\r
+    \  \"title\": \"Diuna\",\r
 
-    \  \"durationMinutes\": 120,\r
+    \  \"durationMinutes\": 155,\r
 
-    \  \"ageRestriction\": 0\r
+    \  \"ageRestriction\": 12\r
 
     }"
-order: 1000
+order: 2000

@@ -1,0 +1,17 @@
+$kind: http-request
+url: http://localhost:5120/movies
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"title\": \"Project Hail Mary\",\r
+
+    \  \"durationMinutes\": 130,\r
+
+    \  \"ageRestriction\": 7,\r
+
+    \  \"posterUrl\": \"https://m.media-amazon.com/images/S/pv-target-images/10689d36f806cdcacc50a55cf2d26d7b8e9bceade1ab63d1617f98cf65ed1a85.jpg\"\r
+
+    }"
+order: 87

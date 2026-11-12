@@ -1,4 +1,0 @@
-$kind: http-request
-url: http://192.168.1.8:5000/movies/e4656d52-178c-4917-8ea3-75f9f71d1c65
-method: DELETE
-order: 4000
