@@ -22,3 +22,14 @@ export type ShowtimeDetails = {
     startTime: string;
     ticketPrice: number;
 };
+
+export type Seat = {
+    id: string;
+    rowNumber: number;
+    seatNumber: number;
+    status: string;
+}
+
+export type SeatMap = {
+    tickets: Seat[];
+}

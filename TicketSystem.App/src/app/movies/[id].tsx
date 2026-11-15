@@ -1,7 +1,7 @@
 import { API_URL, ApiResult, Movie, ShowtimeDetails } from "@/api/types";
 import { colors } from "@/constants/theme";
 import { Image } from "expo-image";
-import { useLocalSearchParams } from "expo-router";
+import { Link, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
@@ -17,24 +17,41 @@ function formatPrice(price: number) {
   return price.toLocaleString("pl-PL", { style: "currency", currency: "PLN" });
 }
 
+function dayKey(date: Date) {
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
+function dayLabel(key: string) {
+  const date = new Date(`${key}T00:00:00`);
+  const today = new Date();
+  const tomorrow = new Date();
+  tomorrow.setDate(today.getDate() + 1);
+  if (key === dayKey(today)) return "Dziś";
+  if (key === dayKey(tomorrow)) return "Jutro";
+  return date.toLocaleDateString("pl-PL", { weekday: "short", day: "numeric", month: "short" })
+}
+
 export default function MovieDetailsScreen() {
-    const { id } = useLocalSearchParams<{ id: string }>();
-    const [movie, setMovie] = useState<Movie | null>(null);
-    const [showtimes, setShowtimes] = useState<ShowtimeDetails[]>([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const [movie, setMovie] = useState<Movie | null>(null);
+  const [showtimes, setShowtimes] = useState<ShowtimeDetails[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [selectedDay, setSelectedDay] = useState<string | null>(null);
 
-    useEffect(() => {
-        async function loadMovie() {
-          try {
-            const [movieResponse, showtimesResponse] = await Promise.all([
-                fetch(`${API_URL}/movies/${id}`),
-                fetch(`${API_URL}/movies/${id}/showtimes`),
-            ]);
-            const movieResult: ApiResult<Movie> = await movieResponse.json();
-            const showtimesResult: ApiResult<ShowtimeDetails[]> = await showtimesResponse.json();
+  useEffect(() => {
+    async function loadMovie() {
+      try {
+        const [movieResponse, showtimesResponse] = await Promise.all([
+          fetch(`${API_URL}/movies/${id}`),
+          fetch(`${API_URL}/movies/${id}/showtimes`),
+        ]);
+        const movieResult: ApiResult<Movie> = await movieResponse.json();
+        const showtimesResult: ApiResult<ShowtimeDetails[]> = await showtimesResponse.json();
 
-            if (!movieResult.success || !movieResult.data) {
+        if (!movieResult.success || !movieResult.data) {
           setError(movieResult.message);
           return;
         }
@@ -56,15 +73,21 @@ export default function MovieDetailsScreen() {
     }
     loadMovie();
   }, [id]);
-    if (loading)
-    {
-        return <ActivityIndicator style={styles.loader} size="large" />;
-    }
-    if (error || !movie)
-    {
-        return <Text style={{ marginTop: 40, textAlign: "center" }}>{error ?? "Nie znaleziono filmu"}</Text>;
-    }
-    return (
+  if (loading) {
+    return <ActivityIndicator style={styles.loader} size="large" />;
+  }
+  if (error || !movie) {
+    return <Text style={{ marginTop: 40, textAlign: "center" }}>{error ?? "Nie znaleziono filmu"}</Text>;
+  }
+  const days: string[] = [];
+  for (const s of showtimes) {
+    const key = dayKey(new Date(s.startTime));
+    if (!days.includes(key)) days.push(key);
+  }
+  let activeDay = selectedDay;
+  if (activeDay === null) activeDay = days[0];
+  const visibleShowtimes = showtimes.filter((s) => dayKey(new Date(s.startTime)) === activeDay);
+  return (
     <ScrollView contentContainerStyle={styles.container}>
       <View style={styles.header}>
         <Image
@@ -84,28 +107,46 @@ export default function MovieDetailsScreen() {
           </View>
         </View>
       </View>
-
       <Text style={styles.sectionTitle}>Seanse</Text>
 
       {showtimes.length === 0 ? (
         <Text style={styles.empty}>Brak zaplanowanych seansów</Text>
       ) : (
-        showtimes.map((s) => (
-          <Pressable
-            key={s.id}
-            accessibilityRole="button"
-            style={({ pressed }) => [styles.showtime, pressed && styles.pressed]}
-          >
-            <View style={styles.row}>
-              <Text style={styles.time}>{formatTime(s.startTime)}</Text>
-              <Text style={styles.date}>{formatDate(s.startTime)}</Text>
-            </View>
-            <View style={styles.row}>
-              <Text style={styles.hall}>{s.name}</Text>
-              <Text style={styles.price}>{formatPrice(s.ticketPrice)}</Text>
-            </View>
-          </Pressable>
-        ))
+        <>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.dayBar}>
+            {days.map((day) => (
+              <Pressable
+                key={day}
+                onPress={() => setSelectedDay(day)}
+                accessibilityRole="button"
+                accessibilityState={{ selected: day === activeDay }}
+                style={[styles.day, day === activeDay && styles.daySelected]}
+              >
+                <Text style={[styles.dayText, day === activeDay && styles.dayTextSelected]}>
+                  {dayLabel(day)}
+                </Text>
+              </Pressable>
+            ))}
+          </ScrollView>
+          {visibleShowtimes.map((s) => (
+            <Link key={ s.id } href={{ pathname: "/showtimes/[id]", params: { id: s.id, title: s.title, startTime: s.startTime, ticketPrice: s.ticketPrice} }} asChild>
+              <Pressable
+                accessibilityRole="button"
+                style={ styles.showtime }
+              >
+                <View style={styles.row}>
+                  <Text style={styles.time}>{formatTime(s.startTime)}</Text>
+                </View>
+                <View style={styles.row}>
+                  <Text style={styles.hall}>{s.name}</Text>
+                  <Text style={styles.price}>{formatPrice(s.ticketPrice)}</Text>
+                </View>
+              </Pressable>
+            </Link>
+
+          ))}
+
+        </>
       )}
     </ScrollView>
   );
@@ -127,6 +168,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 2,
   },
+  dayBar: { gap: 8 },
+  day: {
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: colors.primary,
+    backgroundColor: colors.background,
+  },
+  daySelected: { backgroundColor: colors.primary },
+  dayText: { color: colors.primary, fontWeight: "600" },
+  dayTextSelected: { color: colors.onPrimary },
   badgeText: { color: colors.primary, fontWeight: "600" },
   sectionTitle: { fontSize: 20, fontWeight: "bold", color: colors.text, marginTop: 8 },
   empty: { color: colors.text, opacity: 0.6 },
@@ -141,7 +194,6 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.6 },
   row: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" },
   time: { fontSize: 22, fontWeight: "bold", color: colors.primary },
-  date: { fontSize: 14, color: colors.text },
-  hall: { fontSize: 14, color: colors.text },
-  price: { fontSize: 16, fontWeight: "600", color: colors.text },
+  hall: { fontSize: 18, color: colors.text },
+  price: { fontSize: 18, fontWeight: "600", color: colors.text },
 });
