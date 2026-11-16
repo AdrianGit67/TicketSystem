@@ -1,0 +1,13 @@
+$kind: http-request
+url: http://localhost:5120/showtimes/513f55d5-9cd4-47b2-a578-8e6383b663b7/tickets
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"rownumber\": 5,\r
+
+    \    \"seatnumber\": 5\r
+
+    }"
+order: 1000

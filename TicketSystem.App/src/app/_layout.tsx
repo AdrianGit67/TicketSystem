@@ -21,7 +21,7 @@ export default function RootLayout() {
           contentStyle: { backgroundColor: colors.background },
           headerRight: () => (
             <Pressable accessibilityRole="button" hitSlop={8} onPress={() => alert("Logowanie wkrótce")}>
-              <Text style={{ color: "#39FF14", fontWeight: "600"}}>Zaloguj</Text>
+              <Text style={{ color: colors.green, fontWeight: "600"}}>Zaloguj</Text>
             </Pressable>
           ),
         }}

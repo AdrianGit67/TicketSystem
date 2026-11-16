@@ -28,8 +28,8 @@ export type Seat = {
     rowNumber: number;
     seatNumber: number;
     status: string;
-}
+};
 
 export type SeatMap = {
     tickets: Seat[];
-}
+};

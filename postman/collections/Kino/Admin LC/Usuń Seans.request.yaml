@@ -1,0 +1,4 @@
+$kind: http-request
+url: http://localhost:5120/showtimes/5eb105d6-653f-4772-bdbe-1c3c52aee41d
+method: DELETE
+order: 3000

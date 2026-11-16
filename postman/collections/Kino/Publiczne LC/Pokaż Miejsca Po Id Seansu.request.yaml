@@ -1,0 +1,4 @@
+$kind: http-request
+url: http://localhost:5120/showtimes/b2e42f05-e4a1-4b68-ace9-23716ea07ef1/seats
+method: GET
+order: 3000

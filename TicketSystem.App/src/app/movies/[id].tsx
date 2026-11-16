@@ -129,7 +129,8 @@ export default function MovieDetailsScreen() {
             ))}
           </ScrollView>
           {visibleShowtimes.map((s) => (
-            <Link key={ s.id } href={{ pathname: "/showtimes/[id]", params: { id: s.id, title: s.title, startTime: s.startTime, ticketPrice: s.ticketPrice} }} asChild>
+            <Link key={ s.id } href={{ pathname: "/showtimes/[id]", params: { id: s.id, title: s.title, startTime: formatTime(s.startTime),
+             ticketPrice: s.ticketPrice, day: dayLabel(activeDay), hall: s.name} }} asChild>
               <Pressable
                 accessibilityRole="button"
                 style={ styles.showtime }
