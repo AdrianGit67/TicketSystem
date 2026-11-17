@@ -4,6 +4,7 @@ import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
+
 function rowLetter(rowNumber: number) {
     return String.fromCharCode(64 + rowNumber);
 }
@@ -146,7 +147,7 @@ const styles = StyleSheet.create({
         justifyContent: "center"
     },
     seatTaken: { backgroundColor: colors.border, borderColor: colors.border },
-    seatAvailable: { backgroundColor: colors.green, borderColor: colors.border },
+    seatAvailable: { backgroundColor: colors.accept, borderColor: colors.border },
     seatSelected: { backgroundColor: colors.primary, borderColor: colors.border },
     screen: {
         alignSelf: "stretch",
@@ -158,7 +159,7 @@ const styles = StyleSheet.create({
     summaryText: { fontSize: 16, color: colors.text },
     button: { marginTop: 8, paddingVertical: 14, borderRadius: 10, alignItems: "center", backgroundColor: colors.primary },
     buttonDisabled: { opacity: 0.4 },
-    buttonText: { color: colors.onPrimary, fontSize: 16, fontWeight: "bold" }, 
+    buttonText: { color: colors.onPrimary, fontSize: 16, fontWeight: "bold" },
     seatNumber: { fontSize: 10, color: colors.text, fontWeight: "800" },
     seatNumberSelected: { color: colors.onPrimary },
 });

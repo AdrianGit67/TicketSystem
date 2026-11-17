@@ -4,5 +4,6 @@ export const colors = {
   background: "#FFFFFF",
   text: "#000000",
   border: "#DDDDDD",
-  green: "#4CAF50",
+  accept: "#4CAF50",
+  danger: "#C62828"
 };

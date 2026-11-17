@@ -1,0 +1,96 @@
+import * as AuthSession from "expo-auth-session";
+import * as WebBrowser from "expo-web-browser";
+import { createContext, ReactNode, useContext, useEffect, useState } from "react";
+
+WebBrowser.maybeCompleteAuthSession();
+
+const ISSUER = process.env.EXPO_PUBLIC_KEYCLOAK_ISSUER!;
+const CLIENT_ID = process.env.EXPO_PUBLIC_KEYCLOAK_CLIENT_ID!;
+
+type Auth = {
+    token: string | null;
+    username: string | null;
+    roles: string[];
+    login: () => void;
+    logout: () => void;
+};
+
+const AuthContext = createContext<Auth | null>(null);
+
+function readToken(token: string) {
+    const base64 = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    const padded = base64.padEnd(Math.ceil(base64.length / 4) * 4, "=");
+    const payload = JSON.parse(atob(padded));
+    return { username: payload.preferred_username as string, roles: (payload.roles ?? []) as string[] };
+}
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+    const discovery = AuthSession.useAutoDiscovery(ISSUER);
+    const redirectUri = AuthSession.makeRedirectUri({ scheme: "ticketsystemapp" });
+    const [request, response, promptAsync] = AuthSession.useAuthRequest(
+        { clientId: CLIENT_ID, redirectUri, scopes: ["openid", "profile"] },
+        discovery
+    );
+    const [token, setToken] = useState<string | null>(null);
+    const [idToken, setIdToken] = useState<string | null>(null);
+
+    useEffect(() => {
+        async function exchangeCode() {
+            if (response?.type !== "success" || !discovery || !request?.codeVerifier) {
+                return;
+            }
+            try {
+                const result = await AuthSession.exchangeCodeAsync(
+                    {
+                        clientId: CLIENT_ID,
+                        redirectUri,
+                        code: response.params.code,
+                        extraParams: { code_verifier: request.codeVerifier },
+                    },
+                    discovery
+                );
+                setToken(result.accessToken);
+                setIdToken(result.idToken ?? null);
+
+            } catch (e) {
+                console.warn("Nie udało się pobrać tokena", e);
+            }
+        }
+        exchangeCode();
+    }, [response]);
+    async function logout() {
+        if (discovery?.endSessionEndpoint && idToken) {
+            const url =
+                `${discovery.endSessionEndpoint}?client_id=${CLIENT_ID}` +
+                `&id_token_hint=${idToken}` +
+                `&post_logout_redirect_uri=${encodeURIComponent(redirectUri)}`;
+            await WebBrowser.openAuthSessionAsync(url, redirectUri);
+        }
+        setToken(null);
+        setIdToken(null);
+    }
+    const info = token ? readToken(token) : null;
+    return (
+        <AuthContext.Provider
+            value={{
+                token,
+                username: info ? info.username : null,
+                roles: info ? info.roles : [],
+                login: () => {
+                    if (request) promptAsync();
+                },
+                logout,
+            }}
+        >
+            {children}
+        </AuthContext.Provider>
+    );
+}
+
+export function useAuth() {
+    const auth = useContext(AuthContext);
+    if (!auth) {
+        throw new Error("useAuth musi być użyte wewnątrz AuthProvider");
+    }
+    return auth;
+}

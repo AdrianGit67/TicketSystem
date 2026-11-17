@@ -1,11 +1,53 @@
+import { AuthProvider, useAuth } from "@/auth/AuthContext";
 import { colors } from "@/constants/theme";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { Pressable, Text } from "react-native";
+import { useState } from "react";
+import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+function AuthButton() {
+  const { username, login, logout } = useAuth();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const insets = useSafeAreaInsets();
+
+  if (!username) {
+    return (
+      <Pressable accessibilityRole="button" hitSlop={8} onPress={login}>
+        <Text style={{ color: colors.onPrimary, fontWeight: "600" }}>Zaloguj</Text>
+      </Pressable>
+    );
+  }
+
+  return (
+    <>
+      <Pressable accessibilityRole="button" accessibilityLabel={`Menu konta ${username}`} hitSlop={8} onPress={() => setMenuOpen(true)}>
+        <Text style={{ color: colors.onPrimary, fontWeight: "600" }}>{username} ▾</Text>
+      </Pressable>
+
+      <Modal transparent visible={menuOpen} animationType="fade" onRequestClose={() => setMenuOpen(false)}>
+        <Pressable style={styles.overlay} onPress={() => setMenuOpen(false)}>
+          <View style={[styles.menu, { marginTop: insets.top + 56 }]}>
+            <Pressable
+              accessibilityRole="button"
+              style={styles.menuItem}
+              onPress={() => {
+                setMenuOpen(false);
+                logout();
+              }}
+            >
+              <Text style={styles.menuText}>Wyloguj</Text>
+            </Pressable>
+          </View>
+        </Pressable>
+      </Modal>
+    </>
+  );
+}
 
 export default function RootLayout() {
   return (
-    <>
+    <AuthProvider>
       <StatusBar style="light" />
       <Stack
         screenOptions={{
@@ -19,13 +61,20 @@ export default function RootLayout() {
           headerTintColor: colors.onPrimary,
           headerBackButtonDisplayMode: "minimal",
           contentStyle: { backgroundColor: colors.background },
-          headerRight: () => (
-            <Pressable accessibilityRole="button" hitSlop={8} onPress={() => alert("Logowanie wkrótce")}>
-              <Text style={{ color: colors.text, fontWeight: "600" }}>Zaloguj</Text>
-            </Pressable>
-          ),
+          headerRight: () => <AuthButton />
         }}
       />
-    </>
+    </AuthProvider>
   );
 }
+const styles = StyleSheet.create({
+  overlay: { flex: 1, alignItems: "flex-end", paddingRight: 12 },
+  menu: {
+    minWidth: 160,
+    borderRadius: 10,
+    backgroundColor: colors.background,
+    boxShadow: "0 4px 12px rgba(0, 0, 0, 0.2)",
+  },
+  menuItem: { paddingVertical: 12, paddingHorizontal: 16, alignItems: "center" },
+  menuText: { fontSize: 16, fontWeight: "600", color: colors.danger },
+});
