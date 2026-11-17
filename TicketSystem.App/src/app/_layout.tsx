@@ -9,7 +9,7 @@ export default function RootLayout() {
       <StatusBar style="light" />
       <Stack
         screenOptions={{
-          title: "Absolutne Kino" ,
+          title: "Absolutne Kino",
           headerTitle: () => (
             <Text accessibilityLabel="Absolutne Kino" style={{ color: colors.onPrimary, fontSize: 28, fontWeight: "800" }}>
               Abs☆lutne Kino
@@ -21,7 +21,7 @@ export default function RootLayout() {
           contentStyle: { backgroundColor: colors.background },
           headerRight: () => (
             <Pressable accessibilityRole="button" hitSlop={8} onPress={() => alert("Logowanie wkrótce")}>
-              <Text style={{ color: colors.green, fontWeight: "600"}}>Zaloguj</Text>
+              <Text style={{ color: colors.text, fontWeight: "600" }}>Zaloguj</Text>
             </Pressable>
           ),
         }}
