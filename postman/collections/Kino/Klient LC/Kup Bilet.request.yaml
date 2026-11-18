@@ -5,9 +5,11 @@ body:
   type: json
   content: "{\r
 
-    \    \"rownumber\": 5,\r
+    \  \"seatsToReserve\": [\r
 
-    \    \"seatnumber\": 5\r
+    \    { \"rowNumber\": 5, \"seatNumber\": 5 }\r
+
+    \  ]\r
 
     }"
 order: 1000

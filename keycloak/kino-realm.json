@@ -68,9 +68,8 @@
       "description" : "${role_default-roles}",
       "composite" : true,
       "composites" : {
-        "realm" : [ "offline_access", "uma_authorization" ],
+        "realm" : [ "offline_access", "client", "uma_authorization" ],
         "client" : {
-          "realm-management" : [ "create-client" ],
           "account" : [ "manage-account", "view-profile" ]
         }
       },
@@ -181,7 +180,7 @@
         "composite" : true,
         "composites" : {
           "client" : {
-            "realm-management" : [ "create-client", "manage-users", "manage-realm", "view-authorization", "view-clients", "impersonation", "manage-authorization", "manage-events", "query-clients", "view-realm", "view-users", "view-events", "manage-clients", "query-realms", "manage-identity-providers", "query-groups", "query-users", "view-identity-providers" ]
+            "realm-management" : [ "create-client", "manage-users", "manage-realm", "view-authorization", "view-clients", "manage-authorization", "manage-events", "query-clients", "impersonation", "view-realm", "view-users", "view-events", "manage-clients", "query-realms", "manage-identity-providers", "query-groups", "query-users", "view-identity-providers" ]
           }
         },
         "clientRole" : true,
@@ -629,9 +628,10 @@
         "introspection.token.claim" : "true",
         "multivalued" : "true",
         "userinfo.token.claim" : "true",
-        "id.token.claim" : "true",
         "lightweight.claim" : "false",
+        "id.token.claim" : "false",
         "access.token.claim" : "true",
+        "claim.name" : "roles",
         "jsonType.label" : "String"
       }
     }, {
@@ -643,8 +643,10 @@
       "config" : {
         "id.token.claim" : "false",
         "lightweight.claim" : "false",
+        "introspection.token.claim" : "true",
         "access.token.claim" : "true",
-        "introspection.token.claim" : "true"
+        "included.custom.audience" : "ticket-api",
+        "userinfo.token.claim" : "false"
       }
     } ],
     "defaultClientScopes" : [ "web-origins", "acr", "profile", "roles", "basic", "email" ],
@@ -1449,7 +1451,7 @@
       "subType" : "authenticated",
       "subComponents" : { },
       "config" : {
-        "allowed-protocol-mapper-types" : [ "oidc-usermodel-property-mapper", "oidc-usermodel-attribute-mapper", "saml-user-attribute-mapper", "saml-role-list-mapper", "oidc-full-name-mapper", "oidc-sha256-pairwise-sub-mapper", "oidc-address-mapper", "saml-user-property-mapper" ]
+        "allowed-protocol-mapper-types" : [ "oidc-full-name-mapper", "oidc-sha256-pairwise-sub-mapper", "saml-role-list-mapper", "oidc-address-mapper", "oidc-usermodel-attribute-mapper", "oidc-usermodel-property-mapper", "saml-user-attribute-mapper", "saml-user-property-mapper" ]
       }
     }, {
       "id" : "d6d04b03-943f-434e-a3d2-e2430211f47b",
@@ -1491,7 +1493,7 @@
       "subType" : "anonymous",
       "subComponents" : { },
       "config" : {
-        "allowed-protocol-mapper-types" : [ "saml-user-attribute-mapper", "oidc-sha256-pairwise-sub-mapper", "oidc-address-mapper", "saml-role-list-mapper", "oidc-usermodel-attribute-mapper", "oidc-usermodel-property-mapper", "saml-user-property-mapper", "oidc-full-name-mapper" ]
+        "allowed-protocol-mapper-types" : [ "saml-role-list-mapper", "saml-user-attribute-mapper", "saml-user-property-mapper", "oidc-usermodel-attribute-mapper", "oidc-sha256-pairwise-sub-mapper", "oidc-full-name-mapper", "oidc-address-mapper", "oidc-usermodel-property-mapper" ]
       }
     }, {
       "id" : "c9fb7290-b8b4-4c75-9d98-e3317155bebd",

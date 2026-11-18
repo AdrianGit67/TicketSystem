@@ -1,4 +1,5 @@
 import { API_URL, ApiResult, Seat, SeatMap } from "@/api/types";
+import { useAuth } from "@/auth/AuthContext";
 import { colors } from "@/constants/theme";
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
@@ -22,13 +23,12 @@ export default function SeatMapScreen() {
         day: string;
         hall: string
     }>();
+    const { token, login } = useAuth();
     const [seatMap, setSeatMap] = useState<SeatMap | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [selected, setSelected] = useState<string[]>([]);
-
-    useEffect(() => {
-        async function loadSeat() {
+    async function loadSeat() {
             try {
                 const seatMapResponse = await fetch(`${API_URL}/showtimes/${id}/seats`);
                 const seatMapResult: ApiResult<SeatMap> = await seatMapResponse.json();
@@ -43,11 +43,49 @@ export default function SeatMapScreen() {
                 setLoading(false);
             }
         }
+    useEffect(() => {
         loadSeat();
     }, [id]);
     function toggleSeat(key: string) {
         if (selected.includes(key)) setSelected(selected.filter((k) => k !== key));
         else setSelected(selected.concat(key));
+    }
+    async function handleBuy() {
+        if (!token) {
+            login();
+            return;
+        }
+        const seats = selected.map((key) => {
+            const [row, seat] = key.split("-");
+            return { rowNumber: Number(row), seatNumber: Number(seat) };
+        });
+        try {
+            const response = await fetch(`${API_URL}/showtimes/${id}/tickets`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`,
+                },
+                body: JSON.stringify({ seatsToReserve: seats }),
+            });
+            if (response.status === 401)
+            {
+                console.log(response.headers.get("www-authenticate"));
+                login();
+                return;
+            }
+            if (response.status === 403)
+            {
+                alert("To konto nie może kupować biletów");
+                return;
+            }
+            const result: ApiResult<boolean> = await response.json();
+            alert(result.message);
+            if (result.success) setSelected([]);
+            loadSeat();
+        } catch {
+            alert("Brak połączenia z API");
+        }
     }
     if (loading) {
         return <ActivityIndicator style={{ marginTop: 40 }} size="large" />;
@@ -64,7 +102,7 @@ export default function SeatMapScreen() {
     return (
         <ScrollView contentContainerStyle={styles.container}>
             <View style={styles.info}>
-                <Text style={styles.title}>{title} · {day} · {startTime} </Text>
+                <Text style={styles.title}>{title} · {day} · {startTime}</Text>
             </View>
 
             <ScrollView horizontal showsHorizontalScrollIndicator={false}>
@@ -99,22 +137,22 @@ export default function SeatMapScreen() {
                 </View>
             </ScrollView>
             <View style={styles.summary}>
-                <View style={styles.summary}>
-                    <Text style={styles.summaryText}>
-                        {selected.length === 0 ? "Wybierz miejsca na mapie" : `Miejsca: ${selected.map(seatLabel).join(", ")}`}
+                <Text style={styles.summaryText}>
+                    {selected.length === 0 ? "Wybierz miejsca na mapie" : `Miejsca: ${selected.map(seatLabel).join(", ")}`}
+                </Text>
+                <Text style={styles.summaryText}>
+                    Suma: {(selected.length * Number(ticketPrice)).toLocaleString("pl-PL", { style: "currency", currency: "PLN" })}
+                </Text>
+                <Pressable
+                    accessibilityRole="button"
+                    disabled={selected.length === 0}
+                    onPress={handleBuy}
+                    style={[styles.button, selected.length === 0 && styles.buttonDisabled]}
+                >
+                    <Text style={styles.buttonText}>
+                        {token ? `Kup bilety (${selected.length})` : "Zaloguj się, aby kupić"}
                     </Text>
-                    <Text style={styles.summaryText}>
-                        Suma: {(selected.length * Number(ticketPrice)).toLocaleString("pl-PL", { style: "currency", currency: "PLN" })}
-                    </Text>
-                    <Pressable
-                        accessibilityRole="button"
-                        disabled={selected.length === 0}
-                        onPress={() => alert("Logowanie wkrótce")}
-                        style={[styles.button, selected.length === 0 && styles.buttonDisabled]}
-                    >
-                        <Text style={styles.buttonText}>Kup bilety ({selected.length})</Text>
-                    </Pressable>
-                </View>
+                </Pressable>
             </View>
         </ScrollView>
     );
@@ -129,8 +167,9 @@ const styles = StyleSheet.create({
         borderRadius: 12,
         backgroundColor: colors.background,
         boxShadow: "0 2px 8px rgba(0, 0, 0, 0.12)",
+        alignItems: "center",
     },
-    title: { fontSize: 22, fontWeight: "bold", color: colors.primary },
+    title: { fontSize: 22, fontWeight: "bold", color: colors.primary, textAlign: "center" },
     hall: { gap: 4, paddingHorizontal: 16 },
     screenWrapper: { marginLeft: 20, marginBottom: 16, alignItems: "center" },
     screenText: { marginTop: 4, fontSize: 12, letterSpacing: 2, color: colors.text, opacity: 0.6 },
