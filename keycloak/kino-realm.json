@@ -414,7 +414,7 @@
     } ],
     "disableableCredentialTypes" : [ ],
     "requiredActions" : [ ],
-    "realmRoles" : [ "admin", "default-roles-kino" ],
+    "realmRoles" : [ "admin" ],
     "notBefore" : 0,
     "groups" : [ ]
   }, {

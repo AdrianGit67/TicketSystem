@@ -29,20 +29,20 @@ export default function SeatMapScreen() {
     const [error, setError] = useState<string | null>(null);
     const [selected, setSelected] = useState<string[]>([]);
     async function loadSeat() {
-            try {
-                const seatMapResponse = await fetch(`${API_URL}/showtimes/${id}/seats`);
-                const seatMapResult: ApiResult<SeatMap> = await seatMapResponse.json();
-                if (!seatMapResult.success || !seatMapResult.data) {
-                    setError(seatMapResult.message);
-                    return;
-                }
-                setSeatMap(seatMapResult.data);
-            } catch {
-                setError("Brak połączenia z API");
-            } finally {
-                setLoading(false);
+        try {
+            const seatMapResponse = await fetch(`${API_URL}/showtimes/${id}/seats`);
+            const seatMapResult: ApiResult<SeatMap> = await seatMapResponse.json();
+            if (!seatMapResult.success || !seatMapResult.data) {
+                setError(seatMapResult.message);
+                return;
             }
+            setSeatMap(seatMapResult.data);
+        } catch {
+            setError("Brak połączenia z API");
+        } finally {
+            setLoading(false);
         }
+    }
     useEffect(() => {
         loadSeat();
     }, [id]);
@@ -68,14 +68,11 @@ export default function SeatMapScreen() {
                 },
                 body: JSON.stringify({ seatsToReserve: seats }),
             });
-            if (response.status === 401)
-            {
-                console.log(response.headers.get("www-authenticate"));
+            if (response.status === 401) {
                 login();
                 return;
             }
-            if (response.status === 403)
-            {
+            if (response.status === 403) {
                 alert("To konto nie może kupować biletów");
                 return;
             }

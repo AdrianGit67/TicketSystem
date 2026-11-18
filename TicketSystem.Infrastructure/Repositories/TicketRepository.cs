@@ -56,7 +56,7 @@ namespace TicketSystem.Infrastructure.Repositories
                        "JOIN movies m on s.movieid = m.id " +
                        "JOIN halls h on s.hallid = h.id " +
                        "WHERE t.userId = @userId " +
-                       "ORDER BY s.starttime DESC";
+                       "ORDER BY s.starttime ASC";
             return await _connection.QueryAsync<UserTicketDetailsDTO>(sql, new { userId });
         }
     }

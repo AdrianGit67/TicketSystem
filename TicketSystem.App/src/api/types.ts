@@ -33,3 +33,13 @@ export type Seat = {
 export type SeatMap = {
     tickets: Seat[];
 };
+
+export type UserTicket = {
+    ticketId: string;
+    movieTitle: string;
+    hallName: string;
+    startTime: string;
+    rowNumber: number;
+    seatNumber: number;
+    status: string;
+};

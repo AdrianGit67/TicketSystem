@@ -1,13 +1,15 @@
 import { AuthProvider, useAuth } from "@/auth/AuthContext";
 import { colors } from "@/constants/theme";
-import { Stack } from "expo-router";
+import { Stack, router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
 import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+
 function AuthButton() {
-  const { username, login, logout } = useAuth();
+  const { username, roles, login, logout } = useAuth();
+  const isAdmin = roles.includes("admin");
   const [menuOpen, setMenuOpen] = useState(false);
   const insets = useSafeAreaInsets();
 
@@ -28,6 +30,18 @@ function AuthButton() {
       <Modal transparent visible={menuOpen} animationType="fade" onRequestClose={() => setMenuOpen(false)}>
         <Pressable style={styles.overlay} onPress={() => setMenuOpen(false)}>
           <View style={[styles.menu, { marginTop: insets.top + 56 }]}>
+            {!isAdmin && (
+              <Pressable
+                accessibilityRole="button"
+                style={styles.menuItem}
+                onPress={() => {
+                  setMenuOpen(false);
+                  router.push("/tickets");
+                }}
+              >
+                <Text style={styles.menuItemText}>Moje bilety</Text>
+              </Pressable>
+            )}
             <Pressable
               accessibilityRole="button"
               style={styles.menuItem}
@@ -77,4 +91,5 @@ const styles = StyleSheet.create({
   },
   menuItem: { paddingVertical: 12, paddingHorizontal: 16, alignItems: "center" },
   menuText: { fontSize: 16, fontWeight: "600", color: colors.danger },
+  menuItemText: { fontSize: 16, fontWeight: "600", color: colors.text },
 });
