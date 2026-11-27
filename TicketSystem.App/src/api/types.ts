@@ -43,3 +43,5 @@ export type UserTicket = {
     seatNumber: number;
     status: string;
 };
+
+

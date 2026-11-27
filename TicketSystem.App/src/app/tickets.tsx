@@ -1,8 +1,10 @@
 import { API_URL, ApiResult, UserTicket } from "@/api/types";
 import { useAuth } from "@/auth/AuthContext";
 import { colors } from "@/constants/theme";
+import * as Notifications from "expo-notifications";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Alert, FlatList, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+
 
 function rowLetter(rowNumber: number) {
     return String.fromCharCode(64 + rowNumber);
@@ -23,12 +25,24 @@ function confirmReturn(): Promise<boolean> {
         );
     });
 }
+async function cancelReminder(ticketId: string) {
+    if (Platform.OS === "web") return;
+    const notifications = await Notifications.getAllScheduledNotificationsAsync();
+    const deletedReminds = notifications.filter((n) => n.content.data?.ticketId === ticketId);
+    for (const n of deletedReminds) {
+        await Notifications.cancelScheduledNotificationAsync(n.identifier)
+    }
+}
 
+
+const REMINDER_MINUTES = 60;
 
 export default function MyTicketsScreen() {
     const [tickets, setTickets] = useState<UserTicket[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const [reminded, setReminded] = useState<string[]>([]);
+
 
     const { token } = useAuth();
 
@@ -83,13 +97,60 @@ export default function MyTicketsScreen() {
                 return;
             }
             setTickets(tickets.filter((t) => t.ticketId !== ticketId))
+            try {
+                await cancelReminder(ticketId);
+                setReminded(reminded.filter((d) => d !== ticketId))
+            } catch {
+                console.warn(`Błąd przy usuwaniu powiadomienia biletu ${ticketId}`);
+            }
+
         } catch {
             alert("Brak połączenia z API");
         }
     }
 
+    async function remindMe(ticket: UserTicket) {
+        try {
+            if (!((await Notifications.requestPermissionsAsync()).granted)) {
+                alert("Nie udzielono pozwolenia, opcje można zmienić w ustawieniach");
+                return;
+            }
+            const showtimeStart = new Date(ticket.startTime).getTime();
+            const notificationTime = new Date(showtimeStart - REMINDER_MINUTES * 60 * 1000);
+            if (new Date() > notificationTime) {
+                alert("Seans zaczyna się za mniej niż godzinę");
+                return;
+            }
+            await Notifications.scheduleNotificationAsync({
+                content: {
+                    title: ticket.movieTitle,
+                    body: `Za ${REMINDER_MINUTES} minut · ${ticket.hallName} · Rząd ${rowLetter(ticket.rowNumber)}, miejsce ${ticket.seatNumber}`,
+                    data: { ticketId: ticket.ticketId }
+                },
+                trigger: {
+                    // type: Notifications.SchedulableTriggerInputTypes.DATE,
+                    type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
+                    // date: notificationTime
+                    seconds: 30
+                }
+            });
+            setReminded(reminded.concat(ticket.ticketId));
+            alert(`Przypomnimy ci o ${notificationTime.toLocaleDateString("pl-PL", { hour: "2-digit", minute: "2-digit" })}`);
+        } catch {
+            alert("Nie udało się ustawić powiadomienia")
+        }
+    }
+    async function loadReminders() {
+        if (Platform.OS === "web") return;
+        const notifications = await Notifications.getAllScheduledNotificationsAsync();
+        const remindersIds = notifications.map((n) => n.content.data?.ticketId as string);
+        setReminded(remindersIds);
+    }
+
+
     useEffect(() => {
         loadTickets();
+        loadReminders();
     }, [token]);
     if (loading) {
         return <ActivityIndicator style={{ marginTop: 40 }} size="large" />;
@@ -108,6 +169,7 @@ export default function MyTicketsScreen() {
             renderItem={({ item }) => {
                 const date = new Date(item.startTime);
                 const past = date < new Date();
+                const isReminded = reminded.includes(item.ticketId);
                 return (
                     <View style={[styles.card, past && styles.cardPast]}>
                         <View style={styles.dateBox}>
@@ -127,8 +189,20 @@ export default function MyTicketsScreen() {
                                 </Text>
                             </View>
                         </View>
-
                         <View style={styles.actions}>
+                            {Platform.OS !== "web" && !past && (
+                                <Pressable
+                                    accessibilityRole="button"
+                                    disabled={isReminded}
+                                    accessibilityState={{ disabled: isReminded }}
+                                    accessibilityLabel={isReminded ? `Przypomnienie o bilecie ${item.movieTitle} ustawione` : `Ustaw przypomnienie o bilecie ${item.movieTitle}`}
+                                    hitSlop={8}
+                                    onPress={() => remindMe(item)}
+                                    style={[styles.bellButton, isReminded && styles.bellButtonDisabled]}
+                                >
+                                    <Text style={styles.bellText}>🔔</Text>
+                                </Pressable>
+                            )}
                             {!past && (
                                 <Pressable
                                     accessibilityRole="button"
@@ -180,7 +254,6 @@ const styles = StyleSheet.create({
         borderColor: colors.primary,
     },
     seatText: { fontSize: 12, fontWeight: "600", color: colors.primary },
-    actions: { width: 44, alignItems: "center", justifyContent: "center" },
     message: { marginTop: 40, textAlign: "center", color: colors.text },
     returnButton: {
         width: 36,
@@ -193,4 +266,16 @@ const styles = StyleSheet.create({
     },
     returnButtonPressed: { backgroundColor: colors.danger },
     returnText: { fontSize: 16, fontWeight: "700", color: colors.danger },
+    actions: { width: 80, flexDirection: "row", alignItems: "center", justifyContent: "flex-end", gap: 8 },
+    bellButton: {
+        width: 36,
+        height: 36,
+        borderRadius: 18,
+        borderWidth: 1,
+        borderColor: colors.primary,
+        alignItems: "center",
+        justifyContent: "center",
+    },
+    bellText: { fontSize: 16 },
+    bellButtonDisabled: { borderColor: colors.border, backgroundColor: colors.border, opacity: 0.5 }
 });

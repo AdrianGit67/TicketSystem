@@ -45,7 +45,7 @@ export default function MoviesScreen() {
       renderItem={({ item }) => (
         <Link href={{ pathname: "/movies/[id]", params: { id: item.id } }} asChild>
           <Pressable style={styles.card}>
-            <Image 
+            <Image
               source={{ uri: item.posterUrl }}
               style={styles.poster}
               contentFit="cover"
@@ -63,13 +63,13 @@ export default function MoviesScreen() {
 const styles = StyleSheet.create({
   center: { flex: 1, textAlign: "center", marginTop: 40 },
   card: {
-  flexDirection: "row",
-  alignItems: "center",
-  gap: 12,
-  padding: 12,
-  borderRadius: 12,
-  backgroundColor: colors.background,
-  boxShadow: "0 2px 8px rgba(0, 0, 0, 0.12)",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    padding: 12,
+    borderRadius: 12,
+    backgroundColor: colors.background,
+    boxShadow: "0 2px 8px rgba(0, 0, 0, 0.12)",
   },
   list: { padding: 16, gap: 12 },
   poster: { width: 60, height: 90, borderRadius: 4, backgroundColor: colors.border },
