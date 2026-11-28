@@ -21,7 +21,11 @@ function readToken(token: string) {
     const base64 = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
     const padded = base64.padEnd(Math.ceil(base64.length / 4) * 4, "=");
     const payload = JSON.parse(atob(padded));
-    return { username: payload.preferred_username as string, roles: (payload.roles ?? []) as string[] };
+    return {
+        username: payload.preferred_username as string,
+        roles: (payload.roles ?? []) as string[],
+        exp: payload.exp as number,
+    };
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -33,6 +37,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     );
     const [token, setToken] = useState<string | null>(null);
     const [idToken, setIdToken] = useState<string | null>(null);
+    const [refreshToken, setRefreshToken] = useState<string | null>(null);
 
     useEffect(() => {
         async function exchangeCode() {
@@ -51,6 +56,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 );
                 setToken(result.accessToken);
                 setIdToken(result.idToken ?? null);
+                setRefreshToken(result.refreshToken ?? null);
 
             } catch (e) {
                 console.warn("Nie udało się pobrać tokena", e);
@@ -58,6 +64,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
         exchangeCode();
     }, [response]);
+    useEffect(() => {
+        if (!token || !refreshToken || !discovery) return;
+
+        const expiresAt = readToken(token).exp * 1000;
+        const delay = Math.max(expiresAt - Date.now() - 30 * 1000, 0);
+
+        const timer = setTimeout(async () => {
+            try {
+                const result = await AuthSession.refreshAsync(
+                    { clientId: CLIENT_ID, refreshToken },
+                    discovery
+                );
+                setToken(result.accessToken);
+                setRefreshToken(result.refreshToken ?? refreshToken);
+                if (result.idToken) setIdToken(result.idToken);
+            } catch {
+                setToken(null);
+                setIdToken(null);
+                setRefreshToken(null);
+            }
+        }, delay);
+
+        return () => clearTimeout(timer);
+    }, [token, refreshToken, discovery]);
     async function logout() {
         if (discovery?.endSessionEndpoint && idToken) {
             const url =
@@ -68,6 +98,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
         setToken(null);
         setIdToken(null);
+        setRefreshToken(null);
     }
     const info = token ? readToken(token) : null;
     return (

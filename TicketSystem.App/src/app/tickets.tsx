@@ -35,6 +35,7 @@ async function cancelReminder(ticketId: string) {
 }
 
 
+
 const REMINDER_MINUTES = 60;
 
 export default function MyTicketsScreen() {
@@ -42,8 +43,7 @@ export default function MyTicketsScreen() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [reminded, setReminded] = useState<string[]>([]);
-
-
+    const [showFutureTickets, setShowFutureTickets] = useState<boolean>(true);
     const { token } = useAuth();
 
     async function loadTickets() {
@@ -123,7 +123,7 @@ export default function MyTicketsScreen() {
             }
             await Notifications.scheduleNotificationAsync({
                 content: {
-                    title: ticket.movieTitle,
+                    title: `Abs☆lutne Kino - ${ticket.movieTitle}`,
                     body: `Za ${REMINDER_MINUTES} minut · ${ticket.hallName} · Rząd ${rowLetter(ticket.rowNumber)}, miejsce ${ticket.seatNumber}`,
                     data: { ticketId: ticket.ticketId }
                 },
@@ -161,11 +161,40 @@ export default function MyTicketsScreen() {
     if (error) {
         return <Text style={styles.message}>{error}</Text>;
     }
+    const today = new Date();
+    const futureTickets = tickets.filter((t) => new Date(t.startTime) > today)
+    const pastTickets = tickets.filter((t) => new Date(t.startTime) < today)
+
     return (
         <FlatList
-            data={tickets}
+            data={showFutureTickets ? futureTickets : pastTickets}
+            ListEmptyComponent={
+                <Text style={styles.message}>{showFutureTickets ? "Brak nadchodzących biletów" : "Brak przeszłych biletów"}</Text>
+            }
             keyExtractor={(ticket) => ticket.ticketId}
             contentContainerStyle={styles.list}
+            ListHeaderComponent={
+                <View style={styles.ticketFilterBar}>
+                    <Pressable
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: showFutureTickets }}
+                        onPress={() => setShowFutureTickets(true)}
+                        style={[styles.filterButton, showFutureTickets && styles.filterButtonActive]}
+                    >
+                        <Text style={[styles.filterText, showFutureTickets && styles.filterTextActive]}>Nadchodzące</Text>
+                    </Pressable>
+                    <Pressable
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: !showFutureTickets }}
+                        onPress={() => setShowFutureTickets(false)}
+                        style={[styles.filterButton, !showFutureTickets && styles.filterButtonActive]}
+                    >
+                        <Text style={[styles.filterText, !showFutureTickets && styles.filterTextActive]}>Przeszłe</Text>
+                    </Pressable>
+                </View>
+                
+
+            }
             renderItem={({ item }) => {
                 const date = new Date(item.startTime);
                 const past = date < new Date();
@@ -277,5 +306,17 @@ const styles = StyleSheet.create({
         justifyContent: "center",
     },
     bellText: { fontSize: 16 },
-    bellButtonDisabled: { borderColor: colors.border, backgroundColor: colors.border, opacity: 0.5 }
+    bellButtonDisabled: { borderColor: colors.border, backgroundColor: colors.border, opacity: 0.5 },
+    ticketFilterBar: { flexDirection: "row", gap: 8 },
+    filterButton: {
+        paddingHorizontal: 14,
+        paddingVertical: 8,
+        borderRadius: 16,
+        borderWidth: 1,
+        borderColor: colors.primary,
+        backgroundColor: colors.background,
+    },
+    filterText: { color: colors.primary, fontWeight: "600" },
+    filterButtonActive: { backgroundColor: colors.primary },
+    filterTextActive: { color: colors.onPrimary },
 });
