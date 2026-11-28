@@ -44,4 +44,9 @@ export type UserTicket = {
     status: string;
 };
 
-
+export type Hall = {
+    id: string;
+    name: string;
+    totalRows: number;
+    seatsPerRow: number;
+}

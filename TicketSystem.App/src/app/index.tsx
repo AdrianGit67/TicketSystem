@@ -1,11 +1,14 @@
 import { API_URL, ApiResult, Movie } from "@/api/types";
+import { useAuth } from "@/auth/AuthContext";
 import { colors } from "@/constants/theme";
 import { Image } from "expo-image";
-import { Link } from "expo-router";
+import { Link, Redirect, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text } from "react-native";
 
 export default function MoviesScreen() {
+  const { roles } = useAuth();
+  const { preview } = useLocalSearchParams<{ preview?: string }>();
   const [movies, setMovies] = useState<Movie[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -29,6 +32,9 @@ export default function MoviesScreen() {
     loadMovies();
   }, []);
 
+  if (roles.includes("admin") && preview !== "1") {
+    return <Redirect href="/admin"></Redirect>;
+  }
   if (loading) {
     return <ActivityIndicator style={styles.center} size="large" />;
   }
