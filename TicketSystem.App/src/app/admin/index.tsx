@@ -23,16 +23,17 @@ export default function AdminScreen() {
                 const moviesResult: ApiResult<Movie[]> = await moviesResponse.json();
                 const hallsResult: ApiResult<Hall[]> = await hallsResponse.json();
                 const showtimesResult: ApiResult<ShowtimeDetails[]> = await showtimesResponse.json();
-
+                const list = showtimesResult.data ?? [];
+                list.sort((a, b) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime())
                 setMoviesCount(moviesResult.data?.length ?? 0);
                 setHallsCount(hallsResult.data?.length ?? 0);
-                setShowtimes(showtimesResult.data ?? []);
+                setShowtimes(list);
             } catch {
                 setError("Brak połączenia z API");
-            } 
+            }
         }
         loadCinemaDetails();
-    },[]);
+    }, []);
 
     if (!(roles.includes("admin"))) {
         return (
@@ -52,7 +53,7 @@ export default function AdminScreen() {
             </View>
             <View style={styles.stats}>
                 <View style={styles.statBox}>
-                    <Text style={styles.statValue}>{moviesCount ?? "-" }</Text>
+                    <Text style={styles.statValue}>{moviesCount ?? "-"}</Text>
                     {error && <Text>{error}</Text>}
                     <Text style={styles.statLabel}>Filmy</Text>
                 </View>
@@ -109,10 +110,33 @@ export default function AdminScreen() {
                     <Text style={styles.tileText}>Widok klienta</Text>
                 </Pressable>
             </View>
+            <Text style={styles.sectionTitle}>Dzisiejsze seanse</Text>
+            <View style={styles.showtimeCard}>
+                {showtimes === null ? (
+                    <Text style={styles.emptyText}>Wczytywanie…</Text>
+                ) : showtimes.length === 0 ? (
+                    <Text style={styles.emptyText}>Brak seansów na dziś</Text>
+                ) : (
+                    showtimes.map((show) => (
+                        <View key={show.id} style={styles.showtimeRow}>
+                            <Text style={styles.showtimeTime}>
+                                {new Date(show.startTime).toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit" })}
+                            </Text>
+                            <View style={styles.showtimeInfo}>
+                                <Text style={styles.showtimeTitle} numberOfLines={1}>{show.title}</Text>
+                                <Text style={styles.showtimeMeta}>
+                                    {show.name} · {show.ticketPrice.toLocaleString("pl-PL", { style: "currency", currency: "PLN" })}
+                                </Text>
+                            </View>
+                        </View>
+                    ))
+                )}
+            </View>
         </ScrollView>
 
     )
 }
+
 const styles = StyleSheet.create({
     container: { padding: 16, gap: 16 },
     welcome: {
@@ -146,7 +170,27 @@ const styles = StyleSheet.create({
         boxShadow: "0 2px 8px rgba(0, 0, 0, 0.12)",
     },
     statValue: { fontSize: 28, fontWeight: "800", color: colors.primary },
-    statLabel: { fontSize: 12, fontWeight: "600", color: colors.text, opacity: 0.7, textTransform: "uppercase", letterSpacing: 1 },    grid: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
+    statLabel: { fontSize: 12, fontWeight: "600", color: colors.text, opacity: 0.7, textTransform: "uppercase", letterSpacing: 1 }, sectionTitle: { fontSize: 18, fontWeight: "bold", color: colors.text, marginTop: 8 },
+    showtimeCard: {
+        borderRadius: 12,
+        backgroundColor: colors.background,
+        boxShadow: "0 2px 8px rgba(0, 0, 0, 0.12)",
+        overflow: "hidden",
+    },
+    showtimeRow: {
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 12,
+        paddingVertical: 12,
+        paddingHorizontal: 16,
+        borderBottomWidth: 1,
+        borderBottomColor: colors.border,
+    },
+    showtimeTime: { width: 52, fontSize: 17, fontWeight: "800", color: colors.primary },
+    showtimeInfo: { flex: 1, gap: 2 },
+    showtimeTitle: { fontSize: 15, fontWeight: "600", color: colors.text },
+    showtimeMeta: { fontSize: 13, color: colors.text, opacity: 0.7 },
+    emptyText: { padding: 16, textAlign: "center", color: colors.text, opacity: 0.7 }, grid: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
     tile: {
         width: "47%",
         minHeight: 130,
