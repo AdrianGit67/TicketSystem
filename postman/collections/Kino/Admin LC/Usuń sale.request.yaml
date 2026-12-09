@@ -1,4 +1,4 @@
 $kind: http-request
-url: ""
-method: GET
+url: http://localhost:5120/halls/17e16e74-de97-4b72-bc46-dbdf3a3251d6
+method: DELETE
 order: 6000

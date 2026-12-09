@@ -17,6 +17,11 @@ namespace TicketSystem.Application.Halls
             {
                 return Result<bool>.Fail("ID sali nie może być puste", "Błąd ID");
             }
+            var exists = await _repository.IdExistsAsync(request.HallId);
+            if (!exists)
+            {
+                return Result<bool>.Fail("Sala o podanym ID nie istnieje", "Błąd ID");
+            }
             var deleted = await _repository.DeleteHallAsync(request.HallId);
             if (deleted)
             {

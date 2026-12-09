@@ -2,12 +2,27 @@ import { API_URL, ApiResult, Hall } from "@/api/types";
 import { useAuth } from "@/auth/AuthContext";
 import { colors } from "@/constants/theme";
 import { useEffect, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 
 function rowLetter(rowNumber: number) {
    return String.fromCharCode(64 + rowNumber);
 }
-
+function confirmHallDelete(): Promise<boolean> {
+   if (Platform.OS === "web") {
+      return Promise.resolve(window.confirm("Czy na pewno chcesz usunąć salę?"));
+   }
+   return new Promise((resolve) => {
+      Alert.alert(
+         "Usunięcie sali",
+         "Czy na pewno chcesz usunąć sale?",
+         [
+            { text: "Anuluj", style: "cancel", onPress: () => resolve(false) },
+            { text: "Usuń", style: "destructive", onPress: () => resolve(true) },
+         ],
+         { cancelable: true, onDismiss: () => resolve(false) }
+      );
+   });
+}
 export default function HallsAdminScreen() {
 
    const { token } = useAuth();
@@ -23,11 +38,7 @@ export default function HallsAdminScreen() {
          try {
             const hallsResponse = await fetch(`${API_URL}/halls`);
             const hallsResult: ApiResult<Hall[]> = await hallsResponse.json();
-            if (!hallsResult.success || !hallsResult.data) {
-               setHalls(hallsResult.data ?? []);
-               return;
-            }
-            setHalls(hallsResult.data);
+            setHalls(hallsResult.data ?? []);
          } catch {
             setError("Brak połączenia z API")
          }
@@ -73,6 +84,30 @@ export default function HallsAdminScreen() {
          alert("Brak połączenia z API");
       } finally {
          setSaving(false);
+      }
+   }
+   async function deleteHall(hallId: string) {
+      if (!(await confirmHallDelete())) return;
+      try {
+         const deleteHallResponse = await fetch(`${API_URL}/halls/${hallId}`, {
+            method: "DELETE",
+            headers: {
+               Authorization: `Bearer ${token}`,
+            }
+         });
+         if (deleteHallResponse.status === 401 || deleteHallResponse.status === 403) {
+            alert("Zaloguj się ponownie jako administrator")
+            return;
+         }
+         const deleteHallResult: ApiResult<boolean> = await deleteHallResponse.json();
+         if (!deleteHallResult.success) {
+            alert(deleteHallResult.message)
+            return;
+         }
+         if (halls === null) return;
+         setHalls(halls.filter((t) => t.id !== hallId))
+      } catch {
+         alert("Brak połączenia z API");
       }
    }
    return (
@@ -136,13 +171,20 @@ export default function HallsAdminScreen() {
                <View style={styles.listCard}>
                   {halls.map((hall) => (
                      <View key={hall.id} style={styles.hallRow}>
-                        <Text style={styles.hallName}>{hall.name}</Text>
-                        <Text style={styles.hallMeta}>
-                           {hall.totalRows} × {hall.seatsPerRow} · {hall.totalRows * hall.seatsPerRow} miejsc
-                        </Text>
+                        <View style={styles.hallInfo}>
+                           <Text style={styles.hallName}>{hall.name}</Text>
+                           <Text style={styles.hallMeta}>
+                              {hall.totalRows} × {hall.seatsPerRow} · {hall.totalRows * hall.seatsPerRow} miejsc
+                           </Text>
+                        </View>
                         <Pressable
+                           accessibilityRole="button"
+                           accessibilityLabel={`Usuń salę ${hall.name}`}
+                           hitSlop={8}
+                           onPress={() => deleteHall(hall.id)}
+                           style={({ pressed }) => [styles.deleteButton, pressed && styles.deleteButtonPressed]}
                         >
-                           <Text>Usuń</Text>
+                           <Text style={styles.deleteText}>Usuń</Text>
                         </Pressable>
                      </View>
                   ))}
@@ -199,7 +241,17 @@ const styles = StyleSheet.create({
       borderBottomWidth: 1,
       borderBottomColor: colors.border,
    },
+   hallInfo: { flex: 1, gap: 2 },
    hallName: { fontSize: 15, fontWeight: "600", color: colors.primary },
    hallMeta: { fontSize: 13, color: colors.text, opacity: 0.7 },
+   deleteButton: {
+      paddingVertical: 6,
+      paddingHorizontal: 12,
+      borderWidth: 1,
+      borderColor: colors.danger,
+      borderRadius: 8,
+   },
+   deleteButtonPressed: { opacity: 0.5 },
+   deleteText: { fontSize: 14, fontWeight: "600", color: colors.danger },
    emptyText: { padding: 16, textAlign: "center", color: colors.text, opacity: 0.7 },
 });

@@ -1,8 +1,8 @@
 import { API_URL, ApiResult, Hall, Movie, ShowtimeDetails } from "@/api/types";
 import { useAuth } from "@/auth/AuthContext";
 import { colors } from "@/constants/theme";
-import { Redirect, router } from "expo-router";
-import { useEffect, useState } from "react";
+import { Redirect, router, useFocusEffect } from "expo-router";
+import { useCallback, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 export default function AdminScreen() {
@@ -12,28 +12,32 @@ export default function AdminScreen() {
     const [hallsCount, setHallsCount] = useState<number | null>(null);
     const [showtimes, setShowtimes] = useState<ShowtimeDetails[] | null>(null);
 
-    useEffect(() => {
-        async function loadCinemaDetails() {
-            try {
-                const [moviesResponse, hallsResponse, showtimesResponse] = await Promise.all([
-                    fetch(`${API_URL}/movies`),
-                    fetch(`${API_URL}/halls`),
-                    fetch(`${API_URL}/showtimes`)
-                ]);
-                const moviesResult: ApiResult<Movie[]> = await moviesResponse.json();
-                const hallsResult: ApiResult<Hall[]> = await hallsResponse.json();
-                const showtimesResult: ApiResult<ShowtimeDetails[]> = await showtimesResponse.json();
-                const list = showtimesResult.data ?? [];
-                list.sort((a, b) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime())
-                setMoviesCount(moviesResult.data?.length ?? 0);
-                setHallsCount(hallsResult.data?.length ?? 0);
-                setShowtimes(list);
-            } catch {
-                setError("Brak połączenia z API");
+    useFocusEffect(
+        useCallback(() => {
+            setError(null);
+
+            async function loadCinemaDetails() {
+                try {
+                    const [moviesResponse, hallsResponse, showtimesResponse] = await Promise.all([  
+                        fetch(`${API_URL}/movies`),
+                        fetch(`${API_URL}/halls`),
+                        fetch(`${API_URL}/showtimes`)
+                    ]);
+                    const moviesResult: ApiResult<Movie[]> = await moviesResponse.json();
+                    const hallsResult: ApiResult<Hall[]> = await hallsResponse.json();
+                    const showtimesResult: ApiResult<ShowtimeDetails[]> = await showtimesResponse.json();
+                    const list = showtimesResult.data ?? [];
+                    list.sort((a, b) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime())
+                    setMoviesCount(moviesResult.data?.length ?? 0);
+                    setHallsCount(hallsResult.data?.length ?? 0);
+                    setShowtimes(list);
+                } catch {
+                    setError("Brak połączenia z API");
+                }
             }
-        }
-        loadCinemaDetails();
-    }, []);
+            loadCinemaDetails();
+        }, [])
+    );
 
     if (!(roles.includes("admin"))) {
         return (
