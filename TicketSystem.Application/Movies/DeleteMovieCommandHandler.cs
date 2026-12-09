@@ -18,15 +18,17 @@ namespace TicketSystem.Application.Movies
             {
                 return Result<bool>.Fail("ID filmu nie może być puste", "Błąd ID");
             }
+            var movie = await _repository.GetMovieByIdAsync(request.MovieId);
+            if (movie == null)
+            {
+                return Result<bool>.Fail("Film o podanym ID nie istnieje", "Błąd ID");
+            }
             var deleted = await _repository.DeleteMovieAsync(request.MovieId);
             if (deleted)
             {
                 return Result<bool>.Ok(true, "Film został usunięty z repertuaru");
             }
-            else
-            {
-                return Result<bool>.Fail("Nie znaleziono filmu o podanym ID", "Błąd ID");
-            }
+                return Result<bool>.Fail("Nie można usunąć filmu, który ma zaplanowane seanse", "Błąd danych");
         }
     }
 }

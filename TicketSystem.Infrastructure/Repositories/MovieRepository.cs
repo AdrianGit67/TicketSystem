@@ -44,7 +44,8 @@ namespace TicketSystem.Infrastructure.Repositories
         }
         public async Task<bool> DeleteMovieAsync(Guid movieId)
         {
-            var sql = "DELETE FROM movies WHERE id = @MovieId";
+            var sql = "DELETE FROM movies WHERE id = @MovieId " +
+                "AND NOT EXISTS (SELECT 1 FROM Showtimes WHERE movieid = @MovieId)";
             var rowsAffected = await _connection.ExecuteAsync(sql, new { MovieId = movieId });
             return rowsAffected > 0;
         }

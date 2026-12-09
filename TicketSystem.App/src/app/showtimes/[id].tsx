@@ -1,6 +1,6 @@
 import { API_URL, ApiResult, Seat, SeatMap } from "@/api/types";
 import { useAuth } from "@/auth/AuthContext";
-import { colors } from "@/constants/theme";
+import { colors, page, regularWeight } from "@/constants/theme";
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -156,7 +156,7 @@ export default function SeatMapScreen() {
 
 }
 const styles = StyleSheet.create({
-    container: { paddingVertical: 16, gap: 16 },
+    container: { ...page, paddingVertical: 16, gap: 16 },
     info: {
         marginHorizontal: 16,
         padding: 16,
@@ -169,7 +169,7 @@ const styles = StyleSheet.create({
     title: { fontSize: 22, fontWeight: "bold", color: colors.primary, textAlign: "center" },
     hall: { gap: 4, paddingHorizontal: 16 },
     screenWrapper: { marginLeft: 20, marginBottom: 16, alignItems: "center" },
-    screenText: { marginTop: 4, fontSize: 12, letterSpacing: 2, color: colors.text, opacity: 0.6 },
+    screenText: { fontWeight: regularWeight, marginTop: 4, fontSize: 12, letterSpacing: 2, color: colors.text, opacity: 0.6 },
     row: { flexDirection: "row", alignItems: "center", gap: 4 },
     rowNumber: { width: 16, textAlign: "center", fontWeight: "600", color: colors.text },
     seat: {
@@ -192,7 +192,7 @@ const styles = StyleSheet.create({
         backgroundColor: colors.primary,
     },
     summary: { marginHorizontal: 16, gap: 8 },
-    summaryText: { fontSize: 16, color: colors.text },
+    summaryText: { fontWeight: regularWeight, fontSize: 16, color: colors.text },
     button: { marginTop: 8, paddingVertical: 14, borderRadius: 10, alignItems: "center", backgroundColor: colors.primary },
     buttonDisabled: { opacity: 0.4 },
     buttonText: { color: colors.onPrimary, fontSize: 16, fontWeight: "bold" },

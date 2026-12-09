@@ -1,6 +1,6 @@
 import { API_URL, ApiResult, UserTicket } from "@/api/types";
 import { useAuth } from "@/auth/AuthContext";
-import { colors } from "@/constants/theme";
+import { colors, page, regularWeight } from "@/constants/theme";
 import * as Notifications from "expo-notifications";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Alert, FlatList, Platform, Pressable, StyleSheet, Text, View } from "react-native";
@@ -251,7 +251,7 @@ export default function MyTicketsScreen() {
     );
 }
 const styles = StyleSheet.create({
-    list: { padding: 16, gap: 12 },
+    list: { ...page, padding: 16, gap: 12 },
     card: {
         flexDirection: "row",
         alignItems: "center",
@@ -273,7 +273,7 @@ const styles = StyleSheet.create({
     dateMonth: { fontSize: 12, fontWeight: "600", color: colors.onPrimary, textTransform: "uppercase" },
     info: { flex: 1, gap: 4 },
     title: { fontSize: 17, fontWeight: "bold", color: colors.primary },
-    text: { fontSize: 13, color: colors.text },
+    text: { fontWeight: regularWeight, fontSize: 13, color: colors.text },
     seatChip: {
         alignSelf: "flex-start",
         paddingHorizontal: 8,
@@ -283,7 +283,7 @@ const styles = StyleSheet.create({
         borderColor: colors.primary,
     },
     seatText: { fontSize: 12, fontWeight: "600", color: colors.primary },
-    message: { marginTop: 40, textAlign: "center", color: colors.text },
+    message: { fontWeight: regularWeight, marginTop: 40, textAlign: "center", color: colors.text },
     returnButton: {
         width: 36,
         height: 36,

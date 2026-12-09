@@ -1,6 +1,6 @@
 import { API_URL, ApiResult, Hall } from "@/api/types";
 import { useAuth } from "@/auth/AuthContext";
-import { colors } from "@/constants/theme";
+import { colors, page, regularWeight } from "@/constants/theme";
 import { useEffect, useState } from "react";
 import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 
@@ -196,7 +196,7 @@ export default function HallsAdminScreen() {
 }
 
 const styles = StyleSheet.create({
-   container: { padding: 16, gap: 16 },
+   container: { ...page, padding: 16, gap: 16 },
    card: {
       padding: 16,
       gap: 12,
@@ -243,7 +243,7 @@ const styles = StyleSheet.create({
    },
    hallInfo: { flex: 1, gap: 2 },
    hallName: { fontSize: 15, fontWeight: "600", color: colors.primary },
-   hallMeta: { fontSize: 13, color: colors.text, opacity: 0.7 },
+   hallMeta: { fontWeight: regularWeight, fontSize: 13, color: colors.text, opacity: 0.7 },
    deleteButton: {
       paddingVertical: 6,
       paddingHorizontal: 12,
@@ -253,5 +253,5 @@ const styles = StyleSheet.create({
    },
    deleteButtonPressed: { opacity: 0.5 },
    deleteText: { fontSize: 14, fontWeight: "600", color: colors.danger },
-   emptyText: { padding: 16, textAlign: "center", color: colors.text, opacity: 0.7 },
+   emptyText: { fontWeight: regularWeight, padding: 16, textAlign: "center", color: colors.text, opacity: 0.7 },
 });

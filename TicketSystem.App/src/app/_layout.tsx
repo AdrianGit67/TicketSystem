@@ -1,5 +1,5 @@
 import { AuthProvider, useAuth } from "@/auth/AuthContext";
-import { colors } from "@/constants/theme";
+import { colors, page } from "@/constants/theme";
 import * as Notifications from "expo-notifications";
 import { Stack, router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -27,7 +27,7 @@ function AuthButton() {
   if (!username) {
     return (
       <Pressable accessibilityRole="button" hitSlop={8} onPress={login}>
-        <Text style={{ color: colors.onPrimary, fontWeight: "600" }}>Zaloguj</Text>
+        <Text style={styles.accountText}>Zaloguj</Text>
       </Pressable>
     );
   }
@@ -35,13 +35,25 @@ function AuthButton() {
   return (
     <>
       <Pressable accessibilityRole="button" accessibilityLabel={`Menu konta ${username}`} hitSlop={8} onPress={() => setMenuOpen(true)}>
-        <Text style={{ color: colors.onPrimary, fontWeight: "600" }}>{username} ▾</Text>
+        <Text style={styles.accountText}>{username} ▾</Text>
       </Pressable>
 
       <Modal transparent visible={menuOpen} animationType="fade" onRequestClose={() => setMenuOpen(false)}>
         <Pressable style={styles.overlay} onPress={() => setMenuOpen(false)}>
+          <View style={styles.menuArea}>
           <View style={[styles.menu, { marginTop: insets.top + 56 }]}>
-            {!isAdmin && (
+            {isAdmin ? (
+              <Pressable
+                accessibilityRole="button"
+                style={styles.menuItem}
+                onPress={() => {
+                  setMenuOpen(false);
+                  router.push("/admin");
+                }}
+              >
+                <Text style={styles.menuItemText}>Panel administratora</Text>
+              </Pressable>
+            ) : (
               <Pressable
                 accessibilityRole="button"
                 style={styles.menuItem}
@@ -64,9 +76,36 @@ function AuthButton() {
               <Text style={styles.menuText}>Wyloguj</Text>
             </Pressable>
           </View>
+          </View>
         </Pressable>
       </Modal>
     </>
+  );
+}
+
+function Brand() {
+  return (
+    <Text accessibilityLabel="Absolutne Kino" style={styles.brand}>
+      Abs☆lutne Kino
+    </Text>
+  );
+}
+
+// Na webie własny pasek: treść paska ma tę samą szerokość co strona, zamiast rozjeżdżać się na brzegi monitora.
+function WebHeader({ canGoBack }: { canGoBack: boolean }) {
+  return (
+    <View style={styles.header}>
+      <View style={styles.headerInner}>
+        {canGoBack && (
+          <Pressable accessibilityRole="button" accessibilityLabel="Wstecz" hitSlop={8} onPress={() => router.back()}>
+            <Text style={styles.headerBack}>←</Text>
+          </Pressable>
+        )}
+        <Brand />
+        <View style={styles.headerSpacer} />
+        <AuthButton />
+      </View>
+    </View>
   );
 }
 
@@ -77,11 +116,8 @@ export default function RootLayout() {
       <Stack
         screenOptions={{
           title: "Absolutne Kino",
-          headerTitle: () => (
-            <Text accessibilityLabel="Absolutne Kino" style={{ color: colors.onPrimary, fontSize: 28, fontWeight: "800" }}>
-              Abs☆lutne Kino
-            </Text>
-          ),
+          header: Platform.OS === "web" ? ({ back }) => <WebHeader canGoBack={!!back} /> : undefined,
+          headerTitle: () => <Brand />,
           headerStyle: { backgroundColor: colors.primary },
           headerTintColor: colors.onPrimary,
           headerBackButtonDisplayMode: "minimal",
@@ -93,7 +129,14 @@ export default function RootLayout() {
   );
 }
 const styles = StyleSheet.create({
-  overlay: { flex: 1, alignItems: "flex-end", paddingRight: 12 },
+  overlay: { flex: 1 },
+  menuArea: { ...page, alignItems: "flex-end", paddingHorizontal: 12 },
+  header: { backgroundColor: colors.primary },
+  headerInner: { ...page, flexDirection: "row", alignItems: "center", gap: 16, paddingHorizontal: 16, paddingVertical: 12 },
+  headerBack: { color: colors.onPrimary, fontSize: 24, fontWeight: "600" },
+  headerSpacer: { flex: 1 },
+  brand: { color: colors.onPrimary, fontSize: 34, fontWeight: "800" },
+  accountText: { color: colors.onPrimary, fontSize: 18, fontWeight: "600" },
   menu: {
     minWidth: 160,
     borderRadius: 10,

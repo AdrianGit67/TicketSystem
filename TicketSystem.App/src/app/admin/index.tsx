@@ -1,6 +1,6 @@
 import { API_URL, ApiResult, Hall, Movie, ShowtimeDetails } from "@/api/types";
 import { useAuth } from "@/auth/AuthContext";
-import { colors } from "@/constants/theme";
+import { colors, page, regularWeight } from "@/constants/theme";
 import { Redirect, router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -142,7 +142,7 @@ export default function AdminScreen() {
 }
 
 const styles = StyleSheet.create({
-    container: { padding: 16, gap: 16 },
+    container: { ...page, padding: 16, gap: 16 },
     welcome: {
         padding: 20,
         gap: 4,
@@ -160,7 +160,7 @@ const styles = StyleSheet.create({
         marginBottom: 6,
     },
     welcomeTitle: { fontSize: 24, fontWeight: "bold", color: colors.onPrimary },
-    welcomeDate: { fontSize: 15, color: colors.onPrimary, textTransform: "capitalize" },
+    welcomeDate: { fontWeight: regularWeight, fontSize: 15, color: colors.onPrimary, textTransform: "capitalize" },
     stats: { flexDirection: "row", gap: 12 },
     statBox: {
         flex: 1,
@@ -193,10 +193,11 @@ const styles = StyleSheet.create({
     showtimeTime: { width: 52, fontSize: 17, fontWeight: "800", color: colors.primary },
     showtimeInfo: { flex: 1, gap: 2 },
     showtimeTitle: { fontSize: 15, fontWeight: "600", color: colors.text },
-    showtimeMeta: { fontSize: 13, color: colors.text, opacity: 0.7 },
-    emptyText: { padding: 16, textAlign: "center", color: colors.text, opacity: 0.7 }, grid: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
+    showtimeMeta: { fontWeight: regularWeight, fontSize: 13, color: colors.text, opacity: 0.7 },
+    emptyText: { fontWeight: regularWeight, padding: 16, textAlign: "center", color: colors.text, opacity: 0.7 }, grid: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
     tile: {
-        width: "47%",
+        flexGrow: 1,
+        flexBasis: "40%",
         minHeight: 130,
         padding: 16,
         gap: 4,
@@ -207,5 +208,5 @@ const styles = StyleSheet.create({
     tilePressed: { opacity: 0.6 },
     tileIcon: { fontSize: 32, marginBottom: 8 },
     tileTitle: { fontSize: 17, fontWeight: "bold", color: colors.primary },
-    tileText: { fontSize: 13, color: colors.text },
+    tileText: { fontWeight: regularWeight, fontSize: 13, color: colors.text },
 });

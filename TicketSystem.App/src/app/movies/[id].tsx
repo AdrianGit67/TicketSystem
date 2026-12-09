@@ -1,5 +1,5 @@
 import { API_URL, ApiResult, Movie, ShowtimeDetails } from "@/api/types";
-import { colors } from "@/constants/theme";
+import { colors, page, regularWeight } from "@/constants/theme";
 import { Image } from "expo-image";
 import { Link, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
@@ -154,13 +154,13 @@ export default function MovieDetailsScreen() {
 }
 const styles = StyleSheet.create({
   loader: { marginTop: 40 },
-  message: { marginTop: 40, textAlign: "center", color: colors.text },
-  container: { padding: 16, gap: 12 },
+  message: { fontWeight: regularWeight, marginTop: 40, textAlign: "center", color: colors.text },
+  container: { ...page, padding: 16, gap: 12 },
   header: { flexDirection: "row", gap: 16, marginBottom: 8 },
   poster: { width: 140, height: 210, borderRadius: 6, backgroundColor: colors.border },
   info: { flex: 1, gap: 8 },
   title: { fontSize: 22, fontWeight: "bold", color: colors.primary },
-  meta: { fontSize: 16, color: colors.text },
+  meta: { fontWeight: regularWeight, fontSize: 16, color: colors.text },
   badge: {
     alignSelf: "flex-start",
     borderWidth: 1,
@@ -183,7 +183,7 @@ const styles = StyleSheet.create({
   dayTextSelected: { color: colors.onPrimary },
   badgeText: { color: colors.primary, fontWeight: "600" },
   sectionTitle: { fontSize: 20, fontWeight: "bold", color: colors.text, marginTop: 8 },
-  empty: { color: colors.text, opacity: 0.6 },
+  empty: { fontWeight: regularWeight, color: colors.text, opacity: 0.6 },
   showtime: {
     borderWidth: 1,
     borderColor: colors.primary,
@@ -195,6 +195,6 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.6 },
   row: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" },
   time: { fontSize: 22, fontWeight: "bold", color: colors.primary },
-  hall: { fontSize: 18, color: colors.text },
+  hall: { fontWeight: regularWeight, fontSize: 18, color: colors.text },
   price: { fontSize: 18, fontWeight: "600", color: colors.text },
 });
