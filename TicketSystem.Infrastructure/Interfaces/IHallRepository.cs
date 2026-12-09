@@ -8,5 +8,6 @@ namespace TicketSystem.Infrastructure.Interfaces
         Task<IEnumerable<HallDTO>> GetAllAsync();
         Task<bool> IdExistsAsync(Guid hallId);
         Task<HallDTO?> GetHallByShowtimeIdAsync(Guid showtimeId);
+        Task<bool> DeleteHallAsync(Guid hallId);
     }
 }

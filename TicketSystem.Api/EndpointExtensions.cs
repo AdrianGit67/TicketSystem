@@ -61,7 +61,13 @@ namespace TicketSystem.Api
                 var result = await sender.Send(new GetAllHallsQuery());
                 return ResultCheck(result);
             });
+            app.MapDelete("/halls/{hallId:guid}", async (ISender sender, Guid hallId) =>
+            {
+                var result = await sender.Send(new DeleteHallCommand(hallId));
+                return ResultCheck(result);
+            }).RequireAuthorization("Admin");
             return app;
+
         }
         public static WebApplication MapShowtimeEndpoints(this WebApplication app)
         {

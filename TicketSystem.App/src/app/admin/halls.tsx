@@ -12,10 +12,11 @@ export default function HallsAdminScreen() {
 
    const { token } = useAuth();
    const [error, setError] = useState<string | null>(null);
-   const [halls, setHalls] = useState<Hall[] | null>([]);
+   const [halls, setHalls] = useState<Hall[] | null>(null);
    const [name, setName] = useState<string>("");
    const [rows, setRows] = useState<string>("");
    const [seats, setSeats] = useState<string>("");
+   const [saving, setSaving] = useState<boolean>(false);
 
    useEffect(() => {
       async function loadHalls() {
@@ -23,32 +24,57 @@ export default function HallsAdminScreen() {
             const hallsResponse = await fetch(`${API_URL}/halls`);
             const hallsResult: ApiResult<Hall[]> = await hallsResponse.json();
             if (!hallsResult.success || !hallsResult.data) {
-               setError(hallsResult.message);
+               setHalls(hallsResult.data ?? []);
                return;
             }
             setHalls(hallsResult.data);
          } catch {
             setError("Brak połączenia z API")
          }
-
-
       }
-      async function sendHall(name: string, rows: Number, seats: Number) {
-         try {
-            const hallResponse = await fetch(`${API_URL}/halls`, {
-               headers: {
-                  Authorization: `Bearer ${token}`,
-                  
-               }
-            }
-            )
-         } catch {
 
-         }
-      }
       loadHalls();
    }, []);
-
+   const rowsNumber = Number(rows);
+   const seatsNumber = Number(seats);
+   const isValid = name.trim() !== "" &&
+      Number.isInteger(rowsNumber) && rowsNumber > 0 && rowsNumber <= 26 &&
+      Number.isInteger(seatsNumber) && seatsNumber > 0;
+   async function sendHall() {
+      setSaving(true);
+      try {
+         const hallResponse = await fetch(`${API_URL}/halls`, {
+            method: "POST",
+            headers: {
+               "Content-Type": "application/json",
+               Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify({
+               name: name.trim(),
+               totalRows: Number(rows),
+               seatsPerRow: Number(seats),
+            }),
+         });
+         if (hallResponse.status === 401 || hallResponse.status === 403) {
+            alert("Zaloguj się ponownie jako administrator");
+            return;
+         }
+         const hallResult: ApiResult<Hall> = await hallResponse.json();
+         if (!hallResult.success || !hallResult.data) {
+            alert(hallResult.message);
+            return;
+         }
+         setHalls((halls ?? []).concat(hallResult.data));
+         setName("");
+         setRows("");
+         setSeats("");
+         alert(`Dodano salę ${hallResult.data.name}`);
+      } catch {
+         alert("Brak połączenia z API");
+      } finally {
+         setSaving(false);
+      }
+   }
    return (
       <ScrollView contentContainerStyle={styles.container}>
          <View style={styles.card}>
@@ -87,16 +113,20 @@ export default function HallsAdminScreen() {
                   ></TextInput>
                </View>
             </View>
-            <Text style={styles.preview}>Sala na {Number(rows) * Number(seats)} (rzędy A-{rowLetter(Number(seats))})</Text>
+            <Text style={styles.preview}>{isValid ? `Sala na ${rowsNumber * seatsNumber} (rzędy A-${rowLetter(rowsNumber)})` : "Uzupełnij wymiary sali"}</Text>
             <Pressable
                accessibilityRole="button"
-               accessibilityLabel="Dodaj salę"
-               style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
+               accessibilityLabel={saving ? "Zapisywanie..." : "Dodaj salę"}
+               onPress={sendHall}
+               disabled={!isValid || saving}
+               style={({ pressed }) => [styles.button, pressed && styles.buttonPressed, (!isValid || saving) && styles.buttonDisabled]}
             >
-               <Text style={styles.buttonText}>Dodaj salę</Text>
+               <Text style={styles.buttonText}>{saving ? "Zapisywanie..." : "Dodaj salę"}</Text>
             </Pressable>
          </View>
-         {halls === null ? (
+         {error ? (
+            <Text style={styles.emptyText}>{error}</Text>
+         ) : halls === null ? (
             <Text style={styles.emptyText}>Wczytywanie sal...</Text>
          ) : halls.length === 0 ? (
             <Text style={styles.emptyText}>Brak sal</Text>
@@ -110,6 +140,10 @@ export default function HallsAdminScreen() {
                         <Text style={styles.hallMeta}>
                            {hall.totalRows} × {hall.seatsPerRow} · {hall.totalRows * hall.seatsPerRow} miejsc
                         </Text>
+                        <Pressable
+                        >
+                           <Text>Usuń</Text>
+                        </Pressable>
                      </View>
                   ))}
                </View>

@@ -23,6 +23,15 @@ namespace TicketSystem.Infrastructure.Repositories
                              "RETURNING id;";
             return await _connection.QuerySingleAsync<Guid>(sql, hall);
         }
+
+        public async Task<bool> DeleteHallAsync(Guid hallId)
+        {
+            var sql = "DELETE FROM Halls WHERE id = @HallId " +
+                "AND NOT EXISTS (SELECT 1 FROM Showtimes WHERE hallid = @HallId)";
+            var rowsAffected = await _connection.ExecuteAsync(sql, new { HallId = hallId });
+            return rowsAffected > 0;
+        }
+
         public async Task<IEnumerable<HallDTO>> GetAllAsync()
         {
             var sql = "SELECT id, name, totalrows, seatsperrow FROM Halls";
