@@ -42,7 +42,8 @@ function AuthButton() {
         <Pressable style={styles.overlay} onPress={() => setMenuOpen(false)}>
           <View style={styles.menuArea}>
           <View style={[styles.menu, { marginTop: insets.top + 56 }]}>
-            {isAdmin ? (
+            {/* Na webie admin może utknąć na repertuarze przez ?preview=1 w adresie, na telefonie wraca strzałką wstecz. */}
+            {isAdmin && Platform.OS === "web" && (
               <Pressable
                 accessibilityRole="button"
                 style={styles.menuItem}
@@ -53,7 +54,8 @@ function AuthButton() {
               >
                 <Text style={styles.menuItemText}>Panel administratora</Text>
               </Pressable>
-            ) : (
+            )}
+            {!isAdmin && (
               <Pressable
                 accessibilityRole="button"
                 style={styles.menuItem}
@@ -85,7 +87,7 @@ function AuthButton() {
 
 function Brand() {
   return (
-    <Text accessibilityLabel="Absolutne Kino" style={styles.brand}>
+    <Text accessibilityLabel="Absolutne Kino" style={styles.brand} numberOfLines={1} adjustsFontSizeToFit>
       Abs☆lutne Kino
     </Text>
   );
@@ -135,8 +137,9 @@ const styles = StyleSheet.create({
   headerInner: { ...page, flexDirection: "row", alignItems: "center", gap: 16, paddingHorizontal: 16, paddingVertical: 12 },
   headerBack: { color: colors.onPrimary, fontSize: 24, fontWeight: "600" },
   headerSpacer: { flex: 1 },
-  brand: { color: colors.onPrimary, fontSize: 34, fontWeight: "800" },
-  accountText: { color: colors.onPrimary, fontSize: 18, fontWeight: "600" },
+  // Na telefonie pasek jest wąski (plus strzałka wstecz), więc logo i nazwa konta są mniejsze niż na webie.
+  brand: { color: colors.onPrimary, fontSize: Platform.OS === "web" ? 34 : 22, fontWeight: "800" },
+  accountText: { color: colors.onPrimary, fontSize: Platform.OS === "web" ? 18 : 15, fontWeight: "600" },
   menu: {
     minWidth: 160,
     borderRadius: 10,

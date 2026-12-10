@@ -16,7 +16,7 @@ namespace TicketSystem.Application.Tests
             var ticketRepoMock = new Mock<ITicketRepository>();
             var showtimeRepoMock = new Mock<IShowtimeRepository>();
             var loggerMock = new Mock<ILogger<ReserveSeatsCommandHandler>>();
-            showtimeRepoMock.Setup(repo => repo.GetShowtimeById(It.IsAny<Guid>())).ReturnsAsync(new ShowtimeDTO { StartTime = DateTime.UtcNow.AddDays(1) });
+            showtimeRepoMock.Setup(repo => repo.GetShowtimeByIdAsync(It.IsAny<Guid>())).ReturnsAsync(new ShowtimeDTO { StartTime = DateTime.UtcNow.AddDays(1) });
 
             var handler = new ReserveSeatsCommandHandler(hallRepoMock.Object, ticketRepoMock.Object, showtimeRepoMock.Object, loggerMock.Object);
 
@@ -40,7 +40,7 @@ namespace TicketSystem.Application.Tests
 
             var showtimeId = Guid.NewGuid();
 
-            showtimeRepoMock.Setup(repo => repo.GetShowtimeById(It.IsAny<Guid>())).ReturnsAsync(new ShowtimeDTO { Id = showtimeId, StartTime = DateTime.UtcNow.AddDays(1) });
+            showtimeRepoMock.Setup(repo => repo.GetShowtimeByIdAsync(It.IsAny<Guid>())).ReturnsAsync(new ShowtimeDTO { Id = showtimeId, StartTime = DateTime.UtcNow.AddDays(1) });
             hallRepoMock.Setup(repo => repo.GetHallByShowtimeIdAsync(It.IsAny<Guid>())).ReturnsAsync(new HallDTO { TotalRows = 10, SeatsPerRow = 10 });
             var existingTickets = new List<TicketDTO>
             {
@@ -70,7 +70,7 @@ namespace TicketSystem.Application.Tests
 
             var showtimeId = Guid.NewGuid();
 
-            showtimeRepoMock.Setup(repo => repo.GetShowtimeById(It.IsAny<Guid>())).ReturnsAsync(new ShowtimeDTO { Id = showtimeId, StartTime = DateTime.UtcNow.AddDays(1) });
+            showtimeRepoMock.Setup(repo => repo.GetShowtimeByIdAsync(It.IsAny<Guid>())).ReturnsAsync(new ShowtimeDTO { Id = showtimeId, StartTime = DateTime.UtcNow.AddDays(1) });
             hallRepoMock.Setup(repo => repo.GetHallByShowtimeIdAsync(It.IsAny<Guid>())).ReturnsAsync(new HallDTO { TotalRows = 10, SeatsPerRow = 10 });
             var existingTickets = new List<TicketDTO>();
             ticketRepoMock.Setup(repo => repo.GetTicketsByShowtimeIdAsync(It.IsAny<Guid>())).ReturnsAsync(existingTickets);
@@ -96,7 +96,7 @@ namespace TicketSystem.Application.Tests
             var showtimeRepoMock = new Mock<IShowtimeRepository>();
             var loggerMock = new Mock<ILogger<ReserveSeatsCommandHandler>>();
 
-            showtimeRepoMock.Setup(repo => repo.GetShowtimeById(It.IsAny<Guid>())).ReturnsAsync((ShowtimeDTO)null!);
+            showtimeRepoMock.Setup(repo => repo.GetShowtimeByIdAsync(It.IsAny<Guid>())).ReturnsAsync((ShowtimeDTO)null!);
             
             var handler = new ReserveSeatsCommandHandler(hallRepoMock.Object, ticketRepoMock.Object, showtimeRepoMock.Object, loggerMock.Object);
 
@@ -121,7 +121,7 @@ namespace TicketSystem.Application.Tests
 
             var showtimeId = Guid.NewGuid();
 
-            showtimeRepoMock.Setup(repo => repo.GetShowtimeById(It.IsAny<Guid>())).ReturnsAsync(new ShowtimeDTO { Id = showtimeId, StartTime = DateTime.UtcNow.AddMinutes(-5) });
+            showtimeRepoMock.Setup(repo => repo.GetShowtimeByIdAsync(It.IsAny<Guid>())).ReturnsAsync(new ShowtimeDTO { Id = showtimeId, StartTime = DateTime.UtcNow.AddMinutes(-5) });
 
             var handler = new ReserveSeatsCommandHandler(hallRepoMock.Object, ticketRepoMock.Object, showtimeRepoMock.Object, loggerMock.Object);
 
@@ -146,7 +146,7 @@ namespace TicketSystem.Application.Tests
 
             var showtimeId = Guid.NewGuid();
 
-            showtimeRepoMock.Setup(repo => repo.GetShowtimeById(It.IsAny<Guid>())).ReturnsAsync(new ShowtimeDTO { Id = showtimeId, StartTime = DateTime.UtcNow.AddDays(1) });
+            showtimeRepoMock.Setup(repo => repo.GetShowtimeByIdAsync(It.IsAny<Guid>())).ReturnsAsync(new ShowtimeDTO { Id = showtimeId, StartTime = DateTime.UtcNow.AddDays(1) });
             hallRepoMock.Setup(repo => repo.GetHallByShowtimeIdAsync(It.IsAny<Guid>())).ReturnsAsync((HallDTO)null!);
 
             var handler = new ReserveSeatsCommandHandler(hallRepoMock.Object, ticketRepoMock.Object, showtimeRepoMock.Object, loggerMock.Object);
@@ -171,7 +171,7 @@ namespace TicketSystem.Application.Tests
             var loggerMock = new Mock<ILogger<ReserveSeatsCommandHandler>>();
 
             var showtimeId = Guid.NewGuid();
-            showtimeRepoMock.Setup(repo => repo.GetShowtimeById(It.IsAny<Guid>())).ReturnsAsync(new ShowtimeDTO { Id = showtimeId, StartTime = DateTime.UtcNow.AddDays(1) });
+            showtimeRepoMock.Setup(repo => repo.GetShowtimeByIdAsync(It.IsAny<Guid>())).ReturnsAsync(new ShowtimeDTO { Id = showtimeId, StartTime = DateTime.UtcNow.AddDays(1) });
             hallRepoMock.Setup(repo => repo.GetHallByShowtimeIdAsync(It.IsAny<Guid>())).ReturnsAsync(new HallDTO { TotalRows = 10, SeatsPerRow = 10 });
             var existingTickets = new List<TicketDTO>
             {

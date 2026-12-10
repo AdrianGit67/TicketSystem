@@ -14,9 +14,15 @@ namespace TicketSystem.Application.Showtimes
         public async Task<Result<bool>> Handle(DeleteShowtimeCommand request, CancellationToken cancellationToken)
         {
             if(request.ShowtimeId == Guid.Empty)
+
             {
                 return Result<bool>.Fail("Nie ma seansu o podanym ID", "Błąd ID");
             }
+            var showtime = await _repository.GetShowtimeByIdAsync(request.ShowtimeId);
+            if (showtime == null)
+            {
+                return Result<bool>.Fail("Nie ma seansu o podanym ID", "Błąd ID");
+            } 
             var result = await _repository.DeleteShowtimeAsync(request.ShowtimeId);
             if(result)
             {
@@ -24,7 +30,7 @@ namespace TicketSystem.Application.Showtimes
             }
             else
             {
-                return Result<bool>.Fail("Nie udało się usunąć seansu", "Błąd usuwania");
+                return Result<bool>.Fail("Nie można usunąć seansu, który ma zarezerwowane bilety", "Błąd usuwania");
             }
         }
     }

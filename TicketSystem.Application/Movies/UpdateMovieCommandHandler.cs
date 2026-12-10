@@ -28,10 +28,10 @@ namespace TicketSystem.Application.Movies
             {
                 return Result<MovieDTO>.Fail("Niepoprawna kategoria wiekowa", "Niepoprawny format danych");
             }
-            if (request.PosterUrl == "" || string.IsNullOrWhiteSpace(request.PosterUrl))
+            if (!request.PosterUrl.StartsWith("http://") && !request.PosterUrl.StartsWith("https://"))
             {
                 return Result<MovieDTO>.Fail("Niepoprawny format danych dla adresu URL plakatu", "Niepoprawny format danych");
-            }
+            }   
             var movie = new MovieDTO
             {
                 Id = request.Id,

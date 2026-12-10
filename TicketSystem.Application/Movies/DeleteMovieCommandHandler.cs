@@ -28,7 +28,7 @@ namespace TicketSystem.Application.Movies
             {
                 return Result<bool>.Ok(true, "Film został usunięty z repertuaru");
             }
-                return Result<bool>.Fail("Nie można usunąć filmu, który ma zaplanowane seanse", "Błąd danych");
+            return Result<bool>.Fail("Nie można usunąć filmu, który ma zaplanowane seanse", "Błąd danych");
         }
     }
 }

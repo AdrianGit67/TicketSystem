@@ -38,7 +38,8 @@ namespace TicketSystem.Infrastructure.Repositories
 
         public async Task<bool> DeleteShowtimeAsync(Guid showtimeId)
         {
-            var sql = "DELETE FROM showtimes WHERE Id = @ShowtimeId";
+            var sql = "DELETE FROM showtimes WHERE Id = @ShowtimeId " +
+                "AND NOT EXISTS (SELECT 1 FROM Tickets WHERE ShowtimeId = @ShowtimeId)";
             var rowsAffected = await _connection.ExecuteAsync(sql, new { ShowtimeId = showtimeId });
             return rowsAffected > 0;
         }
@@ -55,7 +56,7 @@ namespace TicketSystem.Infrastructure.Repositories
             return await _connection.QueryAsync<ShowtimeDetailsDTO>(sql, new { StartOfDay = startOfDay, EndOfDay = endOfDay });
         }
 
-        public async Task<ShowtimeDTO?> GetShowtimeById(Guid showtimeId)
+        public async Task<ShowtimeDTO?> GetShowtimeByIdAsync(Guid showtimeId)
         {
             var sql = "SELECT id, movieid, hallid, starttime, endtime, ticketprice FROM showtimes WHERE id = @showtimeId";
             return await _connection.QuerySingleOrDefaultAsync<ShowtimeDTO>(sql, new { showtimeId });

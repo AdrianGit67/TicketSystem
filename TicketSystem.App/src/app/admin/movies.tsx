@@ -33,6 +33,7 @@ export default function MoviesAdminScreen() {
    const [ageRestriction, setAgeRestriction] = useState<number>(0);
    const [posterUrl, setPosterUrl] = useState<string>("");
    const [saving, setSaving] = useState<boolean>(false);
+   const [editingId, setEditingId] = useState<string | null>(null);
 
    useEffect(() => {
       async function loadMovies() {
@@ -79,16 +80,20 @@ export default function MoviesAdminScreen() {
             return;
          }
          setMovies((movies ?? []).concat(movieResult.data));
-         setTitle("");
-         setDuration("");
-         setAgeRestriction(0);
-         setPosterUrl("");
+         resetForm();
          alert(`Dodano film ${movieResult.data.title}`);
       } catch {
          alert("Brak połączenia z API");
       } finally {
          setSaving(false);
       }
+   }
+   async function resetForm() {
+      setTitle("");
+      setDuration("");
+      setAgeRestriction(0);
+      setPosterUrl("");
+      setEditingId(null);
    }
    async function deleteMovie(movieId: string) {
       if (!(await confirmMovieDelete())) return;
@@ -97,7 +102,8 @@ export default function MoviesAdminScreen() {
             method: "DELETE",
             headers: {
                Authorization: `Bearer ${token}`,
-            }
+            },
+
          });
          if (deleteMovieResponse.status === 401 || deleteMovieResponse.status === 403) {
             alert("Zaloguj się ponownie jako administrator")
@@ -114,10 +120,52 @@ export default function MoviesAdminScreen() {
          alert("Brak połączenia z API");
       }
    }
+   async function startEdit(movie: Movie) {
+      setEditingId(movie.id);
+      setTitle(movie.title);
+      setDuration(String(movie.durationMinutes));
+      setAgeRestriction(movie.ageRestriction);
+      setPosterUrl(movie.posterUrl);
+   }
+   async function editMovie() {
+      setSaving(true);
+      try {
+         const editMovieResponse = await fetch(`${API_URL}/movies/${editingId}`, {
+            method: "PUT",
+            headers: {
+               "Content-Type": "application/json",
+               Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify({
+               title: title.trim(),
+               durationMinutes: durationNumber,
+               ageRestriction: ageRestriction,
+               posterUrl: url,
+            }),
+         });
+         if (editMovieResponse.status === 401 || editMovieResponse.status === 403) {
+            alert("Zaloguj się ponownie jako administrator")
+            return;
+         }
+         const editMovieResult: ApiResult<Movie> = await editMovieResponse.json();
+         if (!editMovieResult.success || !editMovieResult.data) {
+            alert(editMovieResult.message)
+            return;
+         }
+         const updatedMovie = editMovieResult.data;
+         if (movies === null) return;
+         setMovies(movies.map((m) => (m.id === editingId ? updatedMovie : m)))
+         resetForm();
+      } catch {
+         alert("Brak połączenia z API");
+      } finally {
+         setSaving(false);
+      }
+   }
    return (
       <ScrollView contentContainerStyle={styles.container}>
-         <View style={styles.card}>
-            <Text style={styles.heading}>Nowy film</Text>
+         <View style={[styles.card, editingId !== null && styles.cardEditing]}>
+            <Text style={styles.heading}>{editingId ? "Edytuj film" : "Nowy film"}</Text>
             <View style={styles.field}>
                <Text style={styles.label}>Tytuł</Text>
                <TextInput
@@ -182,15 +230,28 @@ export default function MoviesAdminScreen() {
             ) : (
                <Text style={styles.preview}>Uzupełnij dane filmu</Text>
             )}
-            <Pressable
-               accessibilityRole="button"
-               accessibilityLabel={saving ? "Zapisywanie..." : "Dodaj film"}
-               onPress={sendMovie}
-               disabled={!isValid || saving}
-               style={({ pressed }) => [styles.button, pressed && styles.buttonPressed, (!isValid || saving) && styles.buttonDisabled]}
-            >
-               <Text style={styles.buttonText}>{saving ? "Zapisywanie..." : "Dodaj film"}</Text>
-            </Pressable>
+            <View style={styles.buttonRow}>
+               {editingId !== null && (
+                  <Pressable
+                     accessibilityRole="button"
+                     accessibilityLabel="Anuluj edycję"
+                     onPress={resetForm}
+                     disabled={saving}
+                     style={({ pressed }) => [styles.cancelButton, pressed && styles.cancelButtonPressed]}
+                  >
+                     <Text style={styles.cancelText}>Anuluj</Text>
+                  </Pressable>
+               )}
+               <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={saving ? "Zapisywanie..." : editingId ? "Zapisz zmiany" : "Dodaj film"}
+                  onPress={editingId ? editMovie : sendMovie}
+                  disabled={!isValid || saving}
+                  style={({ pressed }) => [styles.button, pressed && styles.buttonPressed, (!isValid || saving) && styles.buttonDisabled]}
+               >
+                  <Text style={styles.buttonText}>{saving ? "Zapisywanie..." : editingId ? "Zapisz zmiany" : "Dodaj film"}</Text>
+               </Pressable>
+            </View>
          </View>
          {error ? (
             <Text style={styles.emptyText}>{error}</Text>
@@ -198,7 +259,7 @@ export default function MoviesAdminScreen() {
             <Text style={styles.emptyText}>Wczytywanie filmów...</Text>
          ) : movies.length === 0 ? (
             <Text style={styles.emptyText}>Brak filmów</Text>
-         ) : (
+         ) : editingId === null ? (
             <View style={styles.listSection}>
                <Text style={styles.sectionTitle}>Filmy w repertuarze</Text>
                <View style={styles.listCard}>
@@ -213,6 +274,15 @@ export default function MoviesAdminScreen() {
                         </View>
                         <Pressable
                            accessibilityRole="button"
+                           accessibilityLabel={`Edytuj film ${movie.title}`}
+                           hitSlop={8}
+                           onPress={() => startEdit(movie)}
+                           style={({ pressed }) => [styles.editButton, pressed && styles.deleteButtonPressed]}
+                        >
+                           <Text style={styles.editText}>Edytuj</Text>
+                        </Pressable>
+                        <Pressable
+                           accessibilityRole="button"
                            accessibilityLabel={`Usuń film ${movie.title}`}
                            hitSlop={8}
                            onPress={() => deleteMovie(movie.id)}
@@ -224,7 +294,7 @@ export default function MoviesAdminScreen() {
                   ))}
                </View>
             </View>
-         )}
+         ) : null}
       </ScrollView>
    )
 }
@@ -238,6 +308,7 @@ const styles = StyleSheet.create({
       backgroundColor: colors.background,
       boxShadow: "0 2px 8px rgba(0, 0, 0, 0.12)",
    },
+   cardEditing: { borderWidth: 2, borderColor: colors.primary },
    heading: { fontSize: 20, fontWeight: "bold", color: colors.primary },
    field: { gap: 6 },
    label: { fontSize: 13, fontWeight: "600", color: colors.text },
@@ -268,7 +339,19 @@ const styles = StyleSheet.create({
    preview: { fontSize: 14, color: colors.primary, fontWeight: "600" },
    previewRow: { flexDirection: "row", alignItems: "center", gap: 12 },
    previewPoster: { width: 60, height: 90, borderRadius: 6, backgroundColor: colors.border },
-   button: { marginTop: 4, paddingVertical: 14, borderRadius: 10, alignItems: "center", backgroundColor: colors.primary },
+   buttonRow: { flexDirection: "row", gap: 12, marginTop: 4 },
+   button: { flex: 1, paddingVertical: 14, borderRadius: 10, alignItems: "center", backgroundColor: colors.primary },
+   cancelButton: {
+      flex: 1,
+      paddingVertical: 14,
+      borderRadius: 10,
+      alignItems: "center",
+      borderWidth: 2,
+      borderColor: colors.primary,
+      backgroundColor: colors.background,
+   },
+   cancelButtonPressed: { backgroundColor: colors.border },
+   cancelText: { color: colors.primary, fontSize: 16, fontWeight: "bold" },
    buttonPressed: { opacity: 0.7 },
    buttonDisabled: { opacity: 0.4 },
    buttonText: { color: colors.onPrimary, fontSize: 16, fontWeight: "bold" },
@@ -301,6 +384,14 @@ const styles = StyleSheet.create({
       borderRadius: 8,
    },
    deleteButtonPressed: { opacity: 0.5 },
+   editButton: {
+      paddingVertical: 6,
+      paddingHorizontal: 12,
+      borderWidth: 1,
+      borderColor: colors.primary,
+      borderRadius: 8,
+   },
+   editText: { fontSize: 14, fontWeight: "600", color: colors.primary },
    deleteText: { fontSize: 14, fontWeight: "600", color: colors.danger },
    emptyText: { fontWeight: regularWeight, padding: 16, textAlign: "center", color: colors.text, opacity: 0.7 },
 });

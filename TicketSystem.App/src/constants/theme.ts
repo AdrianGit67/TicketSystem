@@ -12,5 +12,4 @@ export const colors = {
 
 export const page = { width: "100%", maxWidth: 960, alignSelf: "center" } as const;
 
-// Zwykły tekst w przeglądarce wygląda cieniej niż na telefonie, więc na webie jest trochę grubszy.
 export const regularWeight = Platform.OS === "web" ? "500" : "400";

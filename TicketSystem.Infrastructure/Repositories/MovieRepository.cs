@@ -38,7 +38,8 @@ namespace TicketSystem.Infrastructure.Repositories
                             durationminutes = @DurationMinutes,
                             agerestriction = @AgeRestriction,
                             posterurl = @PosterUrl
-                            WHERE id = @Id";
+                            WHERE id = @Id 
+                            AND NOT EXISTS (SELECT 1 FROM Showtimes WHERE movieid = @Id)";
             var rowsAffected = await _connection.ExecuteAsync(sql, movie);
             return rowsAffected > 0;
         }
