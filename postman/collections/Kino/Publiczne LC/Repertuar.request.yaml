@@ -1,4 +1,0 @@
-$kind: http-request
-url: http://localhost:5120/movies
-method: GET
-order: 1000

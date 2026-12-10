@@ -1,4 +1,0 @@
-$kind: http-request
-url: http://localhost:5120/movies/6566bc4a-f8cd-403f-84ff-b94bc5789281/showtimes
-method: GET
-order: 4000

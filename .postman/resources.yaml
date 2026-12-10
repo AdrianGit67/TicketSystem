@@ -1,7 +1,0 @@
-# Use this workspace to collaborate
-workspace:
-  id: 85558fa5-5600-46b8-8f59-b1e671172a63
-
-localResources:
-  specs:
-    - ../TicketSystem.Api/obj/Debug/net10.0/EndpointInfo/TicketSystem.Api.json

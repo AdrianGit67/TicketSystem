@@ -1,4 +1,0 @@
-$kind: http-request
-url: http://localhost:5120/movies/0c46053c-b297-4d1d-9e89-36e8054e0c11
-method: DELETE
-order: 1000

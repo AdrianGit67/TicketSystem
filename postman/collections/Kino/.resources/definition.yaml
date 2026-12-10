@@ -1,5 +1,0 @@
-$kind: collection
-auth:
-  - id: 44872e8b-a2be-4da2-876a-b54a842db553
-    type: noauth
-    name: No Auth
