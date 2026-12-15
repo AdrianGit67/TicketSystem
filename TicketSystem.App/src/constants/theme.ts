@@ -7,8 +7,11 @@ export const colors = {
   text: "#000000",
   border: "#DDDDDD",
   accept: "#4CAF50",
-  danger: "#C62828"
+  danger: "#C62828",
+  hover: "#EEF0FA",
 };
+
+export type PressState = { pressed: boolean; hovered?: boolean };
 
 export const page = { width: "100%", maxWidth: 960, alignSelf: "center" } as const;
 

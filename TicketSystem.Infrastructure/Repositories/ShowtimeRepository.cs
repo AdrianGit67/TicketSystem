@@ -21,18 +21,20 @@ namespace TicketSystem.Infrastructure.Repositories
                         "RETURNING Id";
             return await _connection.QuerySingleAsync<Guid>(sql, showtime);
         }
-        public async Task<bool> HasOverlappingShowtimeAsync(Guid hallId, DateTime startTime, DateTime endTime)
+        public async Task<bool> HasOverlappingShowtimeAsync(Guid hallId, DateTime startTime, DateTime endTime, Guid excludeShowtimeId)
         {
             var sql = "SELECT EXISTS(SELECT 1 FROM showtimes " +
-                        "WHERE HallId = @HallId AND StartTime < @EndTime AND EndTime > @StartTime)";
-            return await _connection.ExecuteScalarAsync<bool>(sql, new { HallId = hallId, StartTime = startTime, EndTime = endTime });
+                        "WHERE HallId = @HallId AND StartTime < @EndTime AND EndTime > @StartTime " +
+                        "AND Id <> @ExcludeShowtimeId)";
+            return await _connection.ExecuteScalarAsync<bool>(sql, new { HallId = hallId, StartTime = startTime, EndTime = endTime, ExcludeShowtimeId = excludeShowtimeId });
         }
         public async Task<IEnumerable<ShowtimeDetailsDTO>> GetShowtimesByMovieIdAsync(Guid movieId)
         {
-            var sql = "SELECT s.Id, m.Title, h.Name, StartTime, TicketPrice FROM showtimes s " +
+            var sql = "SELECT s.Id, s.MovieId, s.HallId, m.Title, h.Name, StartTime, s.EndTime, s.TicketPrice, " +
+                "EXISTS (SELECT 1 FROM tickets t WHERE t.ShowtimeId = s.Id) AS HasTickets FROM showtimes s " +
                 "JOIN movies m on s.MovieId = m.Id " +
                 "JOIN halls h on s.HallId = h.Id " +
-                "WHERE s.MovieId = @MovieId";
+                "WHERE s.MovieId = @MovieId ";
             return await _connection.QueryAsync<ShowtimeDetailsDTO>(sql, new { MovieId = movieId });
         }
 
@@ -47,7 +49,8 @@ namespace TicketSystem.Infrastructure.Repositories
         public async Task<IEnumerable<ShowtimeDetailsDTO>> GetShowtimesByDateAsync(DateOnly? date)
         {
             var targetDate = date ?? DateOnly.FromDateTime(DateTime.Now);
-            var sql = "SELECT s.Id, m.Title, h.Name, StartTime, TicketPrice FROM showtimes s " +
+            var sql = "SELECT s.Id, s.MovieId, s.HallId, m.Title, h.Name, StartTime, s.EndTime, s.TicketPrice, " +
+                "EXISTS (SELECT 1 FROM tickets t WHERE t.ShowtimeId = s.Id) AS HasTickets FROM showtimes s " +
                 "JOIN movies m on s.MovieId = m.Id " +
                 "JOIN halls h on s.HallId = h.Id " +
                 "WHERE s.starttime >= @StartOfDay AND s.starttime < @EndOfDay";
@@ -60,6 +63,14 @@ namespace TicketSystem.Infrastructure.Repositories
         {
             var sql = "SELECT id, movieid, hallid, starttime, endtime, ticketprice FROM showtimes WHERE id = @showtimeId";
             return await _connection.QuerySingleOrDefaultAsync<ShowtimeDTO>(sql, new { showtimeId });
+        }
+
+        public async Task<bool> UpdateShowtimeAsync(ShowtimeDTO showtime)
+        {
+            var sql = "UPDATE showtimes SET MovieId = @MovieId, HallId = @HallId, StartTime = @StartTime, EndTime = @EndTime, TicketPrice = @TicketPrice " +
+                "WHERE Id = @Id AND NOT EXISTS (SELECT 1 FROM tickets WHERE ShowtimeId = @Id)";
+            var rowsAffected = await _connection.ExecuteAsync(sql, showtime);
+            return rowsAffected > 0;
         }
     }
 }

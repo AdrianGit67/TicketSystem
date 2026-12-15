@@ -42,7 +42,6 @@ function AuthButton() {
         <Pressable style={styles.overlay} onPress={() => setMenuOpen(false)}>
           <View style={styles.menuArea}>
           <View style={[styles.menu, { marginTop: insets.top + 56 }]}>
-            {/* Na webie admin może utknąć na repertuarze przez ?preview=1 w adresie, na telefonie wraca strzałką wstecz. */}
             {isAdmin && Platform.OS === "web" && (
               <Pressable
                 accessibilityRole="button"
@@ -93,7 +92,6 @@ function Brand() {
   );
 }
 
-// Na webie własny pasek: treść paska ma tę samą szerokość co strona, zamiast rozjeżdżać się na brzegi monitora.
 function WebHeader({ canGoBack }: { canGoBack: boolean }) {
   return (
     <View style={styles.header}>
@@ -111,10 +109,9 @@ function WebHeader({ canGoBack }: { canGoBack: boolean }) {
   );
 }
 
-export default function RootLayout() {
+function RootStack() {
+  const { token, roles } = useAuth();
   return (
-    <AuthProvider>
-      <StatusBar style="light" />
       <Stack
         screenOptions={{
           title: "Absolutne Kino",
@@ -126,7 +123,26 @@ export default function RootLayout() {
           contentStyle: { backgroundColor: colors.background },
           headerRight: () => <AuthButton />
         }}
-      />
+      >
+        {/* Po wylogowaniu router sam zamyka te ekrany i wraca na stronę główną. */}
+        <Stack.Protected guard={roles.includes("admin")}>
+          <Stack.Screen name="admin/index" />
+          <Stack.Screen name="admin/halls" />
+          <Stack.Screen name="admin/movies" />
+          <Stack.Screen name="admin/showtimes" />
+        </Stack.Protected>
+        <Stack.Protected guard={token !== null}>
+          <Stack.Screen name="tickets" />
+        </Stack.Protected>
+      </Stack>
+  );
+}
+
+export default function RootLayout() {
+  return (
+    <AuthProvider>
+      <StatusBar style="light" />
+      <RootStack />
     </AuthProvider>
   );
 }

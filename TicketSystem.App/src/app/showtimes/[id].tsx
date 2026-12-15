@@ -31,6 +31,10 @@ export default function SeatMapScreen() {
     async function loadSeat() {
         try {
             const seatMapResponse = await fetch(`${API_URL}/showtimes/${id}/seats`);
+            if (seatMapResponse.status >= 500) {
+            setError("Błąd serwera, spróbuj ponownie później");
+            return;
+            }
             const seatMapResult: ApiResult<SeatMap> = await seatMapResponse.json();
             if (!seatMapResult.success || !seatMapResult.data) {
                 setError(seatMapResult.message);
@@ -75,6 +79,10 @@ export default function SeatMapScreen() {
             if (response.status === 403) {
                 alert("To konto nie może kupować biletów");
                 return;
+            }
+            if (response.status >= 500) {
+            setError("Błąd serwera, spróbuj ponownie później");
+            return;
             }
             const result: ApiResult<boolean> = await response.json();
             alert(result.message);

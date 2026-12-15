@@ -89,16 +89,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return () => clearTimeout(timer);
     }, [token, refreshToken, discovery]);
     async function logout() {
-        if (discovery?.endSessionEndpoint && idToken) {
-            const url =
-                `${discovery.endSessionEndpoint}?client_id=${CLIENT_ID}` +
-                `&id_token_hint=${idToken}` +
-                `&post_logout_redirect_uri=${encodeURIComponent(redirectUri)}`;
-            await WebBrowser.openAuthSessionAsync(url, redirectUri);
+        try {
+            if (discovery?.endSessionEndpoint && idToken) {
+                const url =
+                    `${discovery.endSessionEndpoint}?client_id=${CLIENT_ID}` +
+                    `&id_token_hint=${idToken}` +
+                    `&post_logout_redirect_uri=${encodeURIComponent(redirectUri)}`;
+                await WebBrowser.openAuthSessionAsync(url, redirectUri);
+            }
+        } finally {
+            // Nawet gdy okno Keycloaka się nie otworzy (np. zablokowane), aplikacja musi zapomnieć użytkownika.
+            setToken(null);
+            setIdToken(null);
+            setRefreshToken(null);
         }
-        setToken(null);
-        setIdToken(null);
-        setRefreshToken(null);
     }
     const info = token ? readToken(token) : null;
     return (

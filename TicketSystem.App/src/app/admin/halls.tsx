@@ -37,6 +37,10 @@ export default function HallsAdminScreen() {
       async function loadHalls() {
          try {
             const hallsResponse = await fetch(`${API_URL}/halls`);
+            if (hallsResponse.status >= 500) {
+            setError("Błąd serwera, spróbuj ponownie później");
+            return;
+         }
             const hallsResult: ApiResult<Hall[]> = await hallsResponse.json();
             setHalls(hallsResult.data ?? []);
          } catch {
@@ -51,6 +55,12 @@ export default function HallsAdminScreen() {
    const isValid = name.trim() !== "" &&
       Number.isInteger(rowsNumber) && rowsNumber > 0 && rowsNumber <= 26 &&
       Number.isInteger(seatsNumber) && seatsNumber > 0;
+
+   function resetForm() {
+      setName("");
+      setRows("");
+      setSeats("");
+   }
    async function sendHall() {
       setSaving(true);
       try {
@@ -70,15 +80,17 @@ export default function HallsAdminScreen() {
             alert("Zaloguj się ponownie jako administrator");
             return;
          }
+         if (hallResponse.status >= 500) {
+            setError("Błąd serwera, spróbuj ponownie później");
+            return;
+         }
          const hallResult: ApiResult<Hall> = await hallResponse.json();
          if (!hallResult.success || !hallResult.data) {
             alert(hallResult.message);
             return;
          }
          setHalls((halls ?? []).concat(hallResult.data));
-         setName("");
-         setRows("");
-         setSeats("");
+         resetForm();
          alert(`Dodano salę ${hallResult.data.name}`);
       } catch {
          alert("Brak połączenia z API");
@@ -97,6 +109,10 @@ export default function HallsAdminScreen() {
          });
          if (deleteHallResponse.status === 401 || deleteHallResponse.status === 403) {
             alert("Zaloguj się ponownie jako administrator")
+            return;
+         }
+         if (deleteHallResponse.status >= 500) {
+            setError("Błąd serwera, spróbuj ponownie później");
             return;
          }
          const deleteHallResult: ApiResult<boolean> = await deleteHallResponse.json();

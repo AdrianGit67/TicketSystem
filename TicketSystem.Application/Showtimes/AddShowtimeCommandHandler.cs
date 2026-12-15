@@ -38,7 +38,7 @@ namespace TicketSystem.Application.Showtimes
             }
             var cleaningTimeBufor = 15;
             var showTimeEnd = request.StartTime.AddMinutes(movie.DurationMinutes + cleaningTimeBufor);
-            var isHallOccupied = await _showtimeRepository.HasOverlappingShowtimeAsync(request.HallId, request.StartTime, showTimeEnd);
+            var isHallOccupied = await _showtimeRepository.HasOverlappingShowtimeAsync(request.HallId, request.StartTime, showTimeEnd, Guid.Empty);
             if(isHallOccupied)
             {
                 return Result<ShowtimeDTO>.Fail("W tym czasie w tej sali odbywa się już seans.", "Błąd danych");

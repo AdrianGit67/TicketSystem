@@ -1,6 +1,6 @@
 import { API_URL, ApiResult, Movie } from "@/api/types";
 import { useAuth } from "@/auth/AuthContext";
-import { colors, page, regularWeight } from "@/constants/theme";
+import { colors, page, PressState, regularWeight } from "@/constants/theme";
 import { Image } from "expo-image";
 import { useEffect, useState } from "react";
 import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
@@ -74,6 +74,10 @@ export default function MoviesAdminScreen() {
             alert("Zaloguj się ponownie jako administrator");
             return;
          }
+         if (movieResponse.status >= 500) {
+            setError("Błąd serwera, spróbuj ponownie później");
+            return;
+         }
          const movieResult: ApiResult<Movie> = await movieResponse.json();
          if (!movieResult.success || !movieResult.data) {
             alert(movieResult.message);
@@ -88,7 +92,7 @@ export default function MoviesAdminScreen() {
          setSaving(false);
       }
    }
-   async function resetForm() {
+   function resetForm() {
       setTitle("");
       setDuration("");
       setAgeRestriction(0);
@@ -107,6 +111,10 @@ export default function MoviesAdminScreen() {
          });
          if (deleteMovieResponse.status === 401 || deleteMovieResponse.status === 403) {
             alert("Zaloguj się ponownie jako administrator")
+            return;
+         }
+         if (deleteMovieResponse.status >= 500) {
+            setError("Błąd serwera, spróbuj ponownie później");
             return;
          }
          const deleteMovieResult: ApiResult<boolean> = await deleteMovieResponse.json();
@@ -145,6 +153,10 @@ export default function MoviesAdminScreen() {
          });
          if (editMovieResponse.status === 401 || editMovieResponse.status === 403) {
             alert("Zaloguj się ponownie jako administrator")
+            return;
+         }
+         if (editMovieResponse.status >= 500) {
+            setError("Błąd serwera, spróbuj ponownie później");
             return;
          }
          const editMovieResult: ApiResult<Movie> = await editMovieResponse.json();
@@ -197,7 +209,7 @@ export default function MoviesAdminScreen() {
                         accessibilityLabel={`Od ${age} lat`}
                         accessibilityState={{ selected: ageRestriction === age }}
                         onPress={() => setAgeRestriction(age)}
-                        style={[styles.ageButton, ageRestriction === age && styles.ageButtonActive]}
+                        style={({ hovered }: PressState) => [styles.ageButton, hovered && styles.ageButtonHovered, ageRestriction === age && styles.ageButtonActive]}
                      >
                         <Text style={[styles.ageText, ageRestriction === age && styles.ageTextActive]}>
                            {`${age}+`}
@@ -333,6 +345,7 @@ const styles = StyleSheet.create({
       borderColor: colors.primary,
       borderRadius: 8,
    },
+   ageButtonHovered: { backgroundColor: colors.hover },
    ageButtonActive: { backgroundColor: colors.primary },
    ageText: { fontSize: 14, fontWeight: "600", color: colors.primary },
    ageTextActive: { color: colors.onPrimary },

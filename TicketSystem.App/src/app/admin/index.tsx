@@ -1,12 +1,12 @@
 import { API_URL, ApiResult, Hall, Movie, ShowtimeDetails } from "@/api/types";
 import { useAuth } from "@/auth/AuthContext";
-import { colors, page, regularWeight } from "@/constants/theme";
-import { Redirect, router, useFocusEffect } from "expo-router";
+import { colors, page, PressState, regularWeight } from "@/constants/theme";
+import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 export default function AdminScreen() {
-    const { roles, username } = useAuth();
+    const { username } = useAuth();
     const [error, setError] = useState<string | null>(null);
     const [moviesCount, setMoviesCount] = useState<number | null>(null);
     const [hallsCount, setHallsCount] = useState<number | null>(null);
@@ -39,11 +39,6 @@ export default function AdminScreen() {
         }, [])
     );
 
-    if (!(roles.includes("admin"))) {
-        return (
-            <Redirect href="/"></Redirect>
-        );
-    }
 
     const today = new Date().toLocaleDateString("pl-PL", { weekday: "long", day: "numeric", month: "long" });
     const hour = new Date().getHours();
@@ -74,7 +69,7 @@ export default function AdminScreen() {
             </View>
             <View style={styles.grid}>
                 <Pressable
-                    style={({ pressed }) => [styles.tile, pressed && styles.tilePressed]}
+                    style={({ pressed, hovered }: PressState) => [styles.tile, hovered && styles.tileHovered, pressed && styles.tilePressed]}
                     accessibilityRole="button"
                     accessibilityLabel="Sale, dodaj nową salę"
                     onPress={() => router.push({ pathname: "/admin/halls" })}
@@ -84,7 +79,7 @@ export default function AdminScreen() {
                     <Text style={styles.tileText}>Dodaj nową salę</Text>
                 </Pressable>
                 <Pressable
-                    style={({ pressed }) => [styles.tile, pressed && styles.tilePressed]}
+                    style={({ pressed, hovered }: PressState) => [styles.tile, hovered && styles.tileHovered, pressed && styles.tilePressed]}
                     accessibilityRole="button"
                     accessibilityLabel="Filmy, dodaj nowy film"
                     onPress={() => router.push({ pathname: "/admin/movies" })}
@@ -94,7 +89,7 @@ export default function AdminScreen() {
                     <Text style={styles.tileText}>Dodaj, edytuj, usuń</Text>
                 </Pressable>
                 <Pressable
-                    style={({ pressed }) => [styles.tile, pressed && styles.tilePressed]}
+                    style={({ pressed, hovered }: PressState) => [styles.tile, hovered && styles.tileHovered, pressed && styles.tilePressed]}
                     accessibilityRole="button"
                     accessibilityLabel="Seanse, dodaj nowy seans"
                     onPress={() => router.push({ pathname: "/admin/showtimes" })}
@@ -104,7 +99,7 @@ export default function AdminScreen() {
                     <Text style={styles.tileText}>Zaplanuj seans</Text>
                 </Pressable>
                 <Pressable
-                    style={({ pressed }) => [styles.tile, pressed && styles.tilePressed]}
+                    style={({ pressed, hovered }: PressState) => [styles.tile, hovered && styles.tileHovered, pressed && styles.tilePressed]}
                     accessibilityRole="button"
                     accessibilityLabel="Przekierowanie do widoku klienta"
                     onPress={() => router.push({ pathname: "/", params: { preview: "1" } })}
@@ -205,6 +200,7 @@ const styles = StyleSheet.create({
         backgroundColor: colors.background,
         boxShadow: "0 2px 8px rgba(0, 0, 0, 0.12)",
     },
+    tileHovered: { backgroundColor: colors.hover, boxShadow: "0 4px 14px rgba(0, 0, 128, 0.18)" },
     tilePressed: { opacity: 0.6 },
     tileIcon: { fontSize: 32, marginBottom: 8 },
     tileTitle: { fontSize: 17, fontWeight: "bold", color: colors.primary },

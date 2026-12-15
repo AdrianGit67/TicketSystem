@@ -1,10 +1,11 @@
 import { API_URL, ApiResult, Movie } from "@/api/types";
 import { useAuth } from "@/auth/AuthContext";
+import { HoverPressable } from "@/components/HoverPressable";
 import { colors, page } from "@/constants/theme";
 import { Image } from "expo-image";
 import { Link, Redirect, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, useWindowDimensions } from "react-native";
+import { ActivityIndicator, FlatList, StyleSheet, Text, useWindowDimensions } from "react-native";
 
 export default function MoviesScreen() {
   const { roles } = useAuth();
@@ -59,7 +60,7 @@ export default function MoviesScreen() {
       columnWrapperStyle={isGrid ? styles.gridRow : undefined}
       renderItem={({ item }) => (
         <Link href={{ pathname: "/movies/[id]", params: { id: item.id } }} asChild>
-          <Pressable style={isGrid ? StyleSheet.flatten([styles.gridCard, { width: cardWidth }]) : styles.card}>
+          <HoverPressable style={isGrid ? StyleSheet.flatten([styles.gridCard, { width: cardWidth }]) : styles.card}>
             <Image
               source={{ uri: item.posterUrl }}
               style={isGrid ? styles.gridPoster : styles.poster}
@@ -68,7 +69,7 @@ export default function MoviesScreen() {
               accessibilityLabel={`Plakat filmu ${item.title}`}
             />
             <Text style={isGrid ? styles.gridTitle : styles.title} numberOfLines={2}>{item.title}</Text>
-          </Pressable>
+          </HoverPressable>
         </Link>
       )}
     />

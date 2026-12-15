@@ -65,6 +65,10 @@ export default function MyTicketsScreen() {
                 setError("Zaloguj się jako klient");
                 return;
             }
+            if (ticketsResponse.status >= 500) {
+            setError("Błąd serwera, spróbuj ponownie później");
+            return;
+            }
             const ticketsResult: ApiResult<UserTicket[]> = await ticketsResponse.json();
             if (!ticketsResult.success || !ticketsResult.data) {
                 setError("Nie masz jeszcze biletów");
@@ -90,6 +94,10 @@ export default function MyTicketsScreen() {
             if (cancelResponse.status === 401 || cancelResponse.status === 403) {
                 alert("Zaloguj się ponownie jako klient")
                 return;
+            }
+            if (cancelResponse.status >= 500) {
+            setError("Błąd serwera, spróbuj ponownie później");
+            return;
             }
             const cancelResult: ApiResult<boolean> = await cancelResponse.json();
             if (!cancelResult.success) {

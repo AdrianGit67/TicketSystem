@@ -24,7 +24,7 @@ namespace TicketSystem.Application.Tests
         {
             _movieRepoMock.Setup(repo => repo.GetMovieByIdAsync(_movieId)).ReturnsAsync(new MovieDTO { Id = _movieId, Title = "Diuna", DurationMinutes = 120 });
             _hallRepoMock.Setup(repo => repo.IdExistsAsync(_hallId)).ReturnsAsync(true);
-            _showtimeRepoMock.Setup(repo => repo.HasOverlappingShowtimeAsync(It.IsAny<Guid>(), It.IsAny<DateTime>(), It.IsAny<DateTime>())).ReturnsAsync(false);
+            _showtimeRepoMock.Setup(repo => repo.HasOverlappingShowtimeAsync(It.IsAny<Guid>(), It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<Guid>())).ReturnsAsync(false);
             _handler = new AddShowtimeCommandHandler(_showtimeRepoMock.Object, _movieRepoMock.Object, _hallRepoMock.Object);
         }
         AddShowtimeCommand ValidCommand() => new(_movieId, _hallId, _startTime, 25.00);
@@ -62,7 +62,7 @@ namespace TicketSystem.Application.Tests
         public async Task Handle_ShouldReturnFail_WhenHallIsOccupied()
         {
             var command = ValidCommand();
-            _showtimeRepoMock.Setup(repo => repo.HasOverlappingShowtimeAsync(It.IsAny<Guid>(), It.IsAny<DateTime>(), It.IsAny<DateTime>())).ReturnsAsync(true);
+            _showtimeRepoMock.Setup(repo => repo.HasOverlappingShowtimeAsync(It.IsAny<Guid>(), It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<Guid>())).ReturnsAsync(true);
             var result = await _handler.Handle(command, CancellationToken.None);
 
             result.Success.Should().BeFalse();
@@ -80,7 +80,7 @@ namespace TicketSystem.Application.Tests
             result.Success.Should().BeTrue();
             result.Data!.Id.Should().Be(newId);
             result.Data.EndTime.Should().Be(expectedEndTime);
-            _showtimeRepoMock.Verify(repo => repo.HasOverlappingShowtimeAsync(_hallId, _startTime, expectedEndTime), Times.Once);
+            _showtimeRepoMock.Verify(repo => repo.HasOverlappingShowtimeAsync(_hallId, _startTime, expectedEndTime, Guid.Empty), Times.Once);
             _showtimeRepoMock.Verify(repo => repo.AddAsync(It.IsAny<ShowtimeDTO>()), Times.Once);
         }
         [Fact]

@@ -17,10 +17,14 @@ export type ApiResult<T> = {
 
 export type ShowtimeDetails = {
     id: string;
+    movieId: string;
+    hallId: string;
     title: string;
     name: string;
     startTime: string;
+    endTime: string;
     ticketPrice: number;
+    hasTickets: boolean;
 };
 
 export type Seat = {
@@ -49,4 +53,12 @@ export type Hall = {
     name: string;
     totalRows: number;
     seatsPerRow: number;
+}
+ 
+export type Showtime = {
+    id: string;
+    hallId: string;
+    startTime: string;
+    endTime: string;
+    ticketPrice: number;
 }

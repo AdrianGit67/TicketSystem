@@ -1,5 +1,6 @@
 import { API_URL, ApiResult, Movie, ShowtimeDetails } from "@/api/types";
-import { colors, page, regularWeight } from "@/constants/theme";
+import { HoverPressable } from "@/components/HoverPressable";
+import { colors, page, PressState, regularWeight } from "@/constants/theme";
 import { Image } from "expo-image";
 import { Link, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
@@ -48,6 +49,10 @@ export default function MovieDetailsScreen() {
           fetch(`${API_URL}/movies/${id}`),
           fetch(`${API_URL}/movies/${id}/showtimes`),
         ]);
+        if (movieResponse.status >= 500 || showtimesResponse.status >= 500) {
+          setError("Błąd serwera, spróbuj ponownie później");
+          return;
+        }
         const movieResult: ApiResult<Movie> = await movieResponse.json();
         const showtimesResult: ApiResult<ShowtimeDetails[]> = await showtimesResponse.json();
 
@@ -120,7 +125,7 @@ export default function MovieDetailsScreen() {
                 onPress={() => setSelectedDay(day)}
                 accessibilityRole="button"
                 accessibilityState={{ selected: day === activeDay }}
-                style={[styles.day, day === activeDay && styles.daySelected]}
+                style={({ hovered }: PressState) => [styles.day, hovered && styles.dayHovered, day === activeDay && styles.daySelected]}
               >
                 <Text style={[styles.dayText, day === activeDay && styles.dayTextSelected]}>
                   {dayLabel(day)}
@@ -129,11 +134,15 @@ export default function MovieDetailsScreen() {
             ))}
           </ScrollView>
           {visibleShowtimes.map((s) => (
-            <Link key={ s.id } href={{ pathname: "/showtimes/[id]", params: { id: s.id, title: s.title, startTime: formatTime(s.startTime),
-             ticketPrice: s.ticketPrice, day: dayLabel(activeDay), hall: s.name} }} asChild>
-              <Pressable
+            <Link key={s.id} href={{
+              pathname: "/showtimes/[id]", params: {
+                id: s.id, title: s.title, startTime: formatTime(s.startTime),
+                ticketPrice: s.ticketPrice, day: dayLabel(activeDay), hall: s.name
+              }
+            }} asChild>
+              <HoverPressable
                 accessibilityRole="button"
-                style={ styles.showtime }
+                style={styles.showtime}
               >
                 <View style={styles.row}>
                   <Text style={styles.time}>{formatTime(s.startTime)}</Text>
@@ -142,7 +151,7 @@ export default function MovieDetailsScreen() {
                   <Text style={styles.hall}>{s.name}</Text>
                   <Text style={styles.price}>{formatPrice(s.ticketPrice)}</Text>
                 </View>
-              </Pressable>
+              </HoverPressable>
             </Link>
 
           ))}
@@ -178,6 +187,7 @@ const styles = StyleSheet.create({
     borderColor: colors.primary,
     backgroundColor: colors.background,
   },
+  dayHovered: { backgroundColor: colors.hover },
   daySelected: { backgroundColor: colors.primary },
   dayText: { color: colors.primary, fontWeight: "600" },
   dayTextSelected: { color: colors.onPrimary },

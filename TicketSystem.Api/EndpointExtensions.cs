@@ -103,6 +103,12 @@ namespace TicketSystem.Api
                 var result = await sender.Send(command);
                 return ResultCheck(result);
             }).RequireAuthorization("Client");
+            app.MapPut("/showtimes/{showtimeId:guid}", async (ISender sender, Guid showtimeId, ShowtimeDTO showtime) =>
+            {
+                var command = new UpdateShowtimeCommand(showtime.MovieId, showtime.HallId, showtime.StartTime, showtime.TicketPrice, showtimeId);
+                var result = await sender.Send(command);
+                return ResultCheck(result);
+            }).RequireAuthorization("Admin");
             return app;
         }
         public static WebApplication MapTicketEndpoints(this WebApplication app)
