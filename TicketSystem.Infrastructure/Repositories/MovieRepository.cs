@@ -15,20 +15,20 @@ namespace TicketSystem.Infrastructure.Repositories
         public async Task<Guid> AddAsync(MovieDTO movie)
         {
             movie.Id = Guid.NewGuid();
-            var sql = @"INSERT INTO movies (id, title, durationminutes, agerestriction, posterurl)
-                            VALUES (@Id, @Title, @DurationMinutes, @AgeRestriction, @PosterUrl)
+            var sql = @"INSERT INTO movies (id, title, durationminutes, agerestriction, posterurl, description)
+                            VALUES (@Id, @Title, @DurationMinutes, @AgeRestriction, @PosterUrl, @Description)
                             RETURNING id;";
             return await _connection.QuerySingleAsync<Guid>(sql, movie);
         }
 
         public async Task<IEnumerable<MovieDTO>> GetAllAsync()
         {
-            var sql = "SELECT id, title, durationminutes, agerestriction, posterurl FROM movies";
+            var sql = "SELECT id, title, durationminutes, agerestriction, posterurl, description FROM movies";
             return await _connection.QueryAsync<MovieDTO>(sql);
         }
         public async Task<MovieDTO?> GetMovieByIdAsync(Guid movieId)
         {
-            var sql = "SELECT id, title, durationminutes, agerestriction, posterurl FROM movies WHERE id = @MovieId";
+            var sql = "SELECT id, title, durationminutes, agerestriction, posterurl, description FROM movies WHERE id = @MovieId";
             return await _connection.QuerySingleOrDefaultAsync<MovieDTO>(sql, new { MovieId = movieId });
         }
         public async Task<bool> UpdateMovieAsync(MovieDTO movie)
@@ -37,9 +37,9 @@ namespace TicketSystem.Infrastructure.Repositories
                             SET title = @Title,
                             durationminutes = @DurationMinutes,
                             agerestriction = @AgeRestriction,
-                            posterurl = @PosterUrl
-                            WHERE id = @Id 
-                            AND NOT EXISTS (SELECT 1 FROM Showtimes WHERE movieid = @Id)";
+                            posterurl = @PosterUrl,
+                            description = @Description
+                            WHERE id = @Id";
             var rowsAffected = await _connection.ExecuteAsync(sql, movie);
             return rowsAffected > 0;
         }

@@ -8,6 +8,7 @@ namespace TicketSystem.Infrastructure.Models
         public int DurationMinutes { get; set; } = 0;
         public int AgeRestriction { get; set; } = 0;
         public string PosterUrl { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
 
     }
 }

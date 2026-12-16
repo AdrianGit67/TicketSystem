@@ -22,7 +22,7 @@ namespace TicketSystem.Application.Tests
         [InlineData(null)]
         public async Task Handle_ShouldReturnFail_WhenTitleIsEmpty(string? title)
         {
-            var command = new AddMovieCommand(title!, 120, 12, "https://example.com/poster.jpg");
+            var command = new AddMovieCommand(title!, 120, 12, "https://example.com/poster.jpg", "opis");
             var result  = await _handler.Handle(command, CancellationToken.None);
 
             result.Success.Should().BeFalse();
@@ -35,7 +35,7 @@ namespace TicketSystem.Application.Tests
         [InlineData(-10)]
         public async Task Handle_ShouldReturnFail_WhenDurationIsNotPositive(int duration)
         {
-            var command = new AddMovieCommand("Diuna", duration, 12, "https://example.com/poster.jpg");
+            var command = new AddMovieCommand("Diuna", duration, 12, "https://example.com/poster.jpg", "opis");
             var result = await _handler.Handle(command, CancellationToken.None); 
             
             result.Success.Should().BeFalse();
@@ -49,7 +49,7 @@ namespace TicketSystem.Application.Tests
         [InlineData(21)]
         public async Task Handle_ShouldReturnFail_WhenAgeRestricionIsInvalid(int age)
         {
-            var command = new AddMovieCommand("Diuna", 155, age, "https://example.com/poster.jpg");
+            var command = new AddMovieCommand("Diuna", 155, age, "https://example.com/poster.jpg", "opis");
             var result = await _handler.Handle(command, CancellationToken.None);
             
             result.Success.Should().BeFalse();
@@ -62,7 +62,7 @@ namespace TicketSystem.Application.Tests
         [InlineData("plakat.jpg")]
         public async Task Handle_ShouldReturnFail_WhenPosterUrlIsInvalid(string url)
         {
-            var command = new AddMovieCommand("Diuna", 155, 12, url);
+            var command = new AddMovieCommand("Diuna", 155, 12, url, "opis");
             var result = await _handler.Handle(command, CancellationToken.None);
 
             result.Success.Should().BeFalse();
@@ -75,7 +75,7 @@ namespace TicketSystem.Application.Tests
         {
             var newId = Guid.NewGuid();
             _repoMock.Setup(repo => repo.AddAsync(It.IsAny<MovieDTO>())).ReturnsAsync(newId);
-            var command  = new AddMovieCommand("    Diuna   ", 155, 12, "https://example.com/poster.jpg");
+            var command  = new AddMovieCommand("    Diuna   ", 155, 12, "https://example.com/poster.jpg", "opis");
             var result = await _handler.Handle(command, CancellationToken.None);
 
             result.Success.Should().BeTrue();

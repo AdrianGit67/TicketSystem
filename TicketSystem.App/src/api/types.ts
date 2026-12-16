@@ -6,6 +6,7 @@ export type Movie = {
     durationMinutes: number;
     ageRestriction: number;
     posterUrl: string;
+    description: string;
 };
 
 export type ApiResult<T> = {

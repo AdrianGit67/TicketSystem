@@ -4,7 +4,7 @@ import { colors, page, PressState, regularWeight } from "@/constants/theme";
 import { Image } from "expo-image";
 import { Link, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 
 function formatTime(iso: string) {
   return new Date(iso).toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit" });
@@ -41,6 +41,9 @@ export default function MovieDetailsScreen() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
+  const { width } = useWindowDimensions();
+  // Na szerokim ekranie opis stoi obok plakatu, na telefonie pod nim.
+  const isWide = width >= 700;
 
   useEffect(() => {
     async function loadMovie() {
@@ -92,25 +95,39 @@ export default function MovieDetailsScreen() {
   let activeDay = selectedDay;
   if (activeDay === null) activeDay = days[0];
   const visibleShowtimes = showtimes.filter((s) => dayKey(new Date(s.startTime)) === activeDay);
+  const description = movie.description ? (
+    <View style={styles.descriptionBox}>
+      <Text style={styles.descriptionLabel}>Opis</Text>
+      <Text style={styles.description}>{movie.description}</Text>
+    </View>
+  ) : null;
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <View style={styles.header}>
-        <Image
-          source={{ uri: movie.posterUrl }}
-          style={styles.poster}
-          contentFit="cover"
-          transition={200}
-          accessibilityLabel={`Plakat filmu ${movie.title}`}
-        />
-        <View style={styles.info}>
-          <Text style={styles.title}>{movie.title}</Text>
-          <Text style={styles.meta}>{movie.durationMinutes} min</Text>
-          <View style={styles.badge}>
-            <Text style={styles.badgeText}>
-              {movie.ageRestriction > 0 ? `od ${movie.ageRestriction} lat` : "bez ograniczeń"}
-            </Text>
+      <View style={styles.headerCard}>
+        <View style={styles.header}>
+          <Image
+            source={{ uri: movie.posterUrl }}
+            style={isWide ? styles.posterWide : styles.poster}
+            contentFit="cover"
+            transition={200}
+            accessibilityLabel={`Plakat filmu ${movie.title}`}
+          />
+          <View style={styles.info}>
+            <Text style={[styles.title, isWide && styles.titleWide]}>{movie.title}</Text>
+            <View style={styles.badgeRow}>
+              <View style={styles.badge}>
+                <Text style={styles.badgeText}>{movie.durationMinutes} min</Text>
+              </View>
+              <View style={styles.badge}>
+                <Text style={styles.badgeText}>
+                  {movie.ageRestriction > 0 ? `od ${movie.ageRestriction} lat` : "bez ograniczeń"}
+                </Text>
+              </View>
+            </View>
+            {isWide && description}
           </View>
         </View>
+        {!isWide && description}
       </View>
       <Text style={styles.sectionTitle}>Seanse</Text>
 
@@ -165,24 +182,36 @@ const styles = StyleSheet.create({
   loader: { marginTop: 40 },
   message: { fontWeight: regularWeight, marginTop: 40, textAlign: "center", color: colors.text },
   container: { ...page, padding: 16, gap: 12 },
-  header: { flexDirection: "row", gap: 16, marginBottom: 8 },
-  poster: { width: 140, height: 210, borderRadius: 6, backgroundColor: colors.border },
-  info: { flex: 1, gap: 8 },
+  headerCard: {
+    padding: 16,
+    gap: 16,
+    marginBottom: 8,
+    borderRadius: 12,
+    backgroundColor: colors.background,
+    boxShadow: "0 2px 8px rgba(0, 0, 0, 0.12)",
+  },
+  header: { flexDirection: "row", gap: 20 },
+  poster: { width: 120, height: 180, borderRadius: 8, backgroundColor: colors.border },
+  posterWide: { width: 200, height: 300, borderRadius: 8, backgroundColor: colors.border },
+  info: { flex: 1, gap: 12 },
   title: { fontSize: 22, fontWeight: "bold", color: colors.primary },
-  meta: { fontWeight: regularWeight, fontSize: 16, color: colors.text },
+  titleWide: { fontSize: 28 },
+  badgeRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   badge: {
-    alignSelf: "flex-start",
     borderWidth: 1,
     borderColor: colors.primary,
-    borderRadius: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
+    borderRadius: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
   },
+  descriptionBox: { gap: 6 },
+  descriptionLabel: { fontSize: 12, fontWeight: "600", color: colors.text, opacity: 0.6, textTransform: "uppercase", letterSpacing: 0.5 },
+  description: { fontWeight: regularWeight, fontSize: 15, lineHeight: 23, color: colors.text },
   dayBar: { gap: 8 },
   day: {
     paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 16,
+    borderRadius: 8,
     borderWidth: 1,
     borderColor: colors.primary,
     backgroundColor: colors.background,
@@ -195,12 +224,11 @@ const styles = StyleSheet.create({
   sectionTitle: { fontSize: 20, fontWeight: "bold", color: colors.text, marginTop: 8 },
   empty: { fontWeight: regularWeight, color: colors.text, opacity: 0.6 },
   showtime: {
-    borderWidth: 1,
-    borderColor: colors.primary,
-    borderRadius: 8,
-    padding: 12,
+    borderRadius: 12,
+    padding: 14,
     gap: 4,
     backgroundColor: colors.background,
+    boxShadow: "0 2px 8px rgba(0, 0, 0, 0.12)",
   },
   pressed: { opacity: 0.6 },
   row: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" },

@@ -4,7 +4,7 @@ using TicketSystem.Infrastructure.Interfaces;
 
 namespace TicketSystem.Application.Movies
 {
-    public record AddMovieCommand(string Title, int DurationMinutes, int AgeRestriction, string PosterUrl) : IRequest<Result<MovieDTO>>;
+    public record AddMovieCommand(string Title, int DurationMinutes, int AgeRestriction, string PosterUrl, string Description) : IRequest<Result<MovieDTO>>;
     public class AddMovieCommandHandler : IRequestHandler<AddMovieCommand, Result<MovieDTO>>
     {
         readonly IMovieRepository _repository;
@@ -15,7 +15,6 @@ namespace TicketSystem.Application.Movies
         public async Task<Result<MovieDTO>> Handle(AddMovieCommand request, CancellationToken cancellationToken)
         {
             var title = request.Title?.Trim();
-
             if (string.IsNullOrWhiteSpace(title))
             {
                 return Result<MovieDTO>.Fail("Nie można dodać filmu bez tytułu", "Niepoprawny format danych");
@@ -36,12 +35,22 @@ namespace TicketSystem.Application.Movies
             {
                 return Result<MovieDTO>.Fail("Adres URL plakatu jest zbyt długi", "Niepoprawny format danych");
             }
+            var description = request.Description?.Trim();
+            if (string.IsNullOrWhiteSpace(description))
+            {
+                return Result<MovieDTO>.Fail("Nie można dodać filmu bez opisu", "Niepoprawny format danych");
+            }
+            if (description.Length > 1000)
+            {
+                return Result<MovieDTO>.Fail("Opis jest zbyt długi", "Niepoprawny format danych");
+            }
             var movie = new MovieDTO
             { 
                 Title = title,
                 DurationMinutes = request.DurationMinutes,
                 AgeRestriction = request.AgeRestriction,
-                PosterUrl = request.PosterUrl
+                PosterUrl = request.PosterUrl,
+                Description = description
             };
             var id = await _repository.AddAsync(movie);
             movie.Id = id;

@@ -32,6 +32,7 @@ export default function MoviesAdminScreen() {
    const [duration, setDuration] = useState<string>("");
    const [ageRestriction, setAgeRestriction] = useState<number>(0);
    const [posterUrl, setPosterUrl] = useState<string>("");
+   const [description, setDescription] = useState<string>("");
    const [saving, setSaving] = useState<boolean>(false);
    const [editingId, setEditingId] = useState<string | null>(null);
 
@@ -51,9 +52,10 @@ export default function MoviesAdminScreen() {
    const durationNumber = Number(duration);
    const url = posterUrl.trim();
    const isUrlValid = (url.startsWith("http://") || url.startsWith("https://")) && url.length <= 255;
+   const desc = description.trim();
    const isValid = title.trim() !== "" &&
       Number.isInteger(durationNumber) && durationNumber > 0 &&
-      isUrlValid;
+      isUrlValid && desc !== "" && desc.length <= 1000;
    async function sendMovie() {
       setSaving(true);
       try {
@@ -68,6 +70,7 @@ export default function MoviesAdminScreen() {
                durationMinutes: durationNumber,
                ageRestriction: ageRestriction,
                posterUrl: url,
+               description: desc,
             }),
          });
          if (movieResponse.status === 401 || movieResponse.status === 403) {
@@ -97,6 +100,7 @@ export default function MoviesAdminScreen() {
       setDuration("");
       setAgeRestriction(0);
       setPosterUrl("");
+      setDescription("");
       setEditingId(null);
    }
    async function deleteMovie(movieId: string) {
@@ -134,6 +138,7 @@ export default function MoviesAdminScreen() {
       setDuration(String(movie.durationMinutes));
       setAgeRestriction(movie.ageRestriction);
       setPosterUrl(movie.posterUrl);
+      setDescription(movie.description);
    }
    async function editMovie() {
       setSaving(true);
@@ -149,6 +154,7 @@ export default function MoviesAdminScreen() {
                durationMinutes: durationNumber,
                ageRestriction: ageRestriction,
                posterUrl: url,
+               description: desc,
             }),
          });
          if (editMovieResponse.status === 401 || editMovieResponse.status === 403) {
@@ -229,6 +235,22 @@ export default function MoviesAdminScreen() {
                   autoCorrect={false}
                   value={posterUrl}
                   onChangeText={setPosterUrl}
+               ></TextInput>
+            </View>
+            <View style={styles.field}>
+               <View style={styles.labelRow}>
+                  <Text style={styles.label}>Opis</Text>
+                  <Text style={styles.counter}>{desc.length}/1000</Text>
+               </View>
+               <TextInput
+                  style={[styles.input, styles.inputMultiline]}
+                  placeholder="Krótki opis fabuły, który zobaczą widzowie"
+                  placeholderTextColor="#999999"
+                  multiline
+                  maxLength={1000}
+                  textAlignVertical="top"
+                  value={description}
+                  onChangeText={setDescription}
                ></TextInput>
             </View>
             {isValid ? (
@@ -335,6 +357,9 @@ const styles = StyleSheet.create({
       backgroundColor: colors.background,
    },
    inputShort: { width: 140 },
+   inputMultiline: { minHeight: 120 },
+   labelRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" },
+   counter: { fontWeight: regularWeight, fontSize: 12, color: colors.text, opacity: 0.6 },
    ageRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
    ageButton: {
       minWidth: 52,
