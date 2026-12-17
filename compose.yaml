@@ -78,11 +78,10 @@ services:
     container_name: "ticket-api"
     restart: always
     environment:
-      ConnectionStrings__DefaultConnection: "Host=kino-db;Port=5432;Database=${KINO_DB_NAME};Username=${KINO_DB_USER};Password=${KINO_DB_PASSWORD}"
-      Keycloak__Authority: ${KC_AUTHORITY}
-      Cors__AllowedOrigins__0: "http://${VM_IP}"
-      Cors__AllowedOrigins__1: "http://localhost:8081"
-      Keycloak__ValidIssuers__0: "https://${VM_IP}:8443/realms/kino"
+      Keycloak__Authority: "http://keycloak:8080/realms/kino"
+      Keycloak__ValidIssuers__0: "https://${APP_HOST}:8443/realms/kino"
+      Keycloak__ValidIssuers__1: "${KC_AUTHORITY}"
+      Cors__AllowedOrigins__0: "http://localhost:8081"
     ports:  
       - "5000:8080"
     networks:
@@ -138,9 +137,7 @@ services:
     restart: always
     command: ["npx", "expo", "start", "--lan", "--port", "8081"]
     environment:
-      CI: "1"
-      REACT_NATIVE_PACKAGER_HOSTNAME: ${VM_IP}
-      EXPO_TOKEN: ${EXPO_TOKEN}
+      REACT_NATIVE_PACKAGER_HOSTNAME: ${APP_HOST}
     ports:
       - "8081:8081"
     networks:
