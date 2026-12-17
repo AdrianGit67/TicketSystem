@@ -152,7 +152,17 @@ services:
     depends_on:
       api:
         condition: service_started
-
+  duckdns:
+    image: "alpine:${ALPINE_VERSION}"
+    container_name: "duckdns"
+    restart: always
+    network_mode: host
+    environment:
+      DUCKDNS_DOMAIN: ${APP_HOST}
+      DUCKDNS_TOKEN: ${DUCKDNS_TOKEN}
+    volumes:
+      - ./duckdns/update.sh:/update.sh:ro,Z
+    command: ["sh", "/update.sh"]
 
     
 
