@@ -17,6 +17,8 @@ COPY --from=build /app/publish ./
 EXPOSE 8080
 LABEL org.opencontainers.image.title="ticket-api" \
       org.opencontainers.image.description="API systemu rezerwacji biletow kinowych" \
-      org.opencontainers.image.version="1.0.0"
+      org.opencontainers.image.version="1.0.0" \ 
+      org.opencontainers.image.authors="Adrian Cydejko <cydej2005@gmail.com>" \
+      org.opencontainers.image.source="https://github.com/AdrianGit67/TicketSystem" 
 USER $APP_UID
 CMD ["dotnet", "TicketSystem.Api.dll"]

@@ -79,6 +79,8 @@ services:
     environment:
       ConnectionStrings__DefaultConnection: "Host=kino-db;Port=5432;Database=${KINO_DB_NAME};Username=${KINO_DB_USER};Password=${KINO_DB_PASSWORD}"
       Keycloak__Authority: ${KC_AUTHORITY}
+      Cors__AllowedOrigins__0: "http://${VM_IP}"
+      Cors__AllowedOrigins__1: "http://localhost:8081"
     ports: 
       - "5000:8080"
     networks:
@@ -88,6 +90,33 @@ services:
         condition: service_completed_successfully
       keycloak:
         condition: service_started
+  web: 
+    build:
+      context: ./TicketSystem.App  
+      dockerfile: Dockerfile
+      args:
+        NODE_VERSION: ${NODE_VERSION}
+        NGINX_VERSION: ${NGINX_VERSION}
+        EXPO_PUBLIC_API_URL: ${WEB_API_URL}
+        EXPO_PUBLIC_KEYCLOAK_ISSUER: ${KC_AUTHORITY}
+        EXPO_PUBLIC_KEYCLOAK_CLIENT_ID: ${WEB_KC_CLIENT_ID}
+    image: "ticket-web:1.0"
+    container_name: "ticket-web"
+    restart: always
+    ports: 
+      - "80:80"
+    networks:
+      - kino_net
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    depends_on: 
+      api:
+        condition: service_started
+
+
     
 
 networks:
