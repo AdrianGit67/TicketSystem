@@ -78,6 +78,7 @@ services:
     container_name: "ticket-api"
     restart: always
     environment:
+      ConnectionStrings__DefaultConnection: "Host=kino-db;Port=5432;Database=${KINO_DB_NAME};Username=${KINO_DB_USER};Password=${KINO_DB_PASSWORD}"
       Keycloak__Authority: "http://keycloak:8080/realms/kino"
       Keycloak__ValidIssuers__0: "https://${APP_HOST}:8443/realms/kino"
       Keycloak__ValidIssuers__1: "${KC_AUTHORITY}"
