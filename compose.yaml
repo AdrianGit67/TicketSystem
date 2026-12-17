@@ -158,7 +158,7 @@ services:
     restart: always
     network_mode: host
     environment:
-      DUCKDNS_DOMAIN: ${APP_HOST}
+      DUCKDNS_DOMAIN: ${DUCKDNS_DOMAIN}
       DUCKDNS_TOKEN: ${DUCKDNS_TOKEN}
     volumes:
       - ./duckdns/update.sh:/update.sh:ro,Z
