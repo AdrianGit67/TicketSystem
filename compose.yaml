@@ -138,7 +138,10 @@ services:
     restart: always
     command: ["npx", "expo", "start", "--lan", "--port", "8081"]
     environment:
+      environment:
+      CI: "1"
       REACT_NATIVE_PACKAGER_HOSTNAME: ${APP_HOST}
+      EXPO_TOKEN: ${EXPO_TOKEN}
     ports:
       - "8081:8081"
     networks:
