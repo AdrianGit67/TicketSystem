@@ -219,7 +219,7 @@ export default function ShowtimesAdminScreen() {
             <Text style={styles.heading}>{editingId ? "Edytuj seans" : "Nowy seans"}</Text>
             <View style={styles.field}>
                <Text style={styles.label}>Film</Text>
-               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
+               <ScrollView horizontal showsHorizontalScrollIndicator={Platform.OS === "web"} contentContainerStyle={styles.chipRow}>
                   {movies?.map((movie) => (
                      <Pressable
                         key={movie.id}
@@ -235,7 +235,7 @@ export default function ShowtimesAdminScreen() {
             </View>
             <View style={styles.field}>
                <Text style={styles.label}>Sala</Text>
-               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
+               <ScrollView horizontal showsHorizontalScrollIndicator={Platform.OS === "web"} contentContainerStyle={styles.chipRow}>
                   {halls?.map((hall) => (
                      <Pressable
                         key={hall.id}
@@ -251,7 +251,7 @@ export default function ShowtimesAdminScreen() {
             </View>
             <View style={styles.field}>
                <Text style={styles.label}>Dzień</Text>
-               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
+               <ScrollView horizontal showsHorizontalScrollIndicator={Platform.OS === "web"} contentContainerStyle={styles.chipRow}>
                   {days.map((day) => (
                      <Pressable
                         key={toDateOnlyString(day)}
@@ -387,7 +387,8 @@ const styles = StyleSheet.create({
    field: { gap: 6 },
    fieldHalf: { flex: 1 },
    label: { fontSize: 13, fontWeight: "600", color: colors.text },
-   chipRow: { gap: 8 },
+   // Na webie myszką nie da się przewinąć w bok bez paska, więc go pokazujemy i robimy mu miejsce pod przyciskami.
+   chipRow: { gap: 8, paddingBottom: Platform.OS === "web" ? 10 : 0 },
    chip: {
       paddingVertical: 8,
       paddingHorizontal: 12,

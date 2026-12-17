@@ -3,7 +3,7 @@ import { useAuth } from "@/auth/AuthContext";
 import { colors, page, regularWeight } from "@/constants/theme";
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 
 function rowLetter(rowNumber: number) {
@@ -110,7 +110,7 @@ export default function SeatMapScreen() {
                 <Text style={styles.title}>{title} · {day} · {startTime}</Text>
             </View>
 
-            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={Platform.OS === "web"} contentContainerStyle={styles.hallScroll}>
                 <View style={styles.hall}>
                     <View style={styles.screenWrapper}>
                         <View style={styles.screen} />
@@ -175,6 +175,8 @@ const styles = StyleSheet.create({
         alignItems: "center",
     },
     title: { fontSize: 22, fontWeight: "bold", color: colors.primary, textAlign: "center" },
+    // flexGrow + center: wąska sala stoi na środku, a szersza od ekranu po prostu się przewija.
+    hallScroll: { flexGrow: 1, justifyContent: "center", paddingBottom: Platform.OS === "web" ? 10 : 0 },
     hall: { gap: 4, paddingHorizontal: 16 },
     screenWrapper: { marginLeft: 20, marginBottom: 16, alignItems: "center" },
     screenText: { fontWeight: regularWeight, marginTop: 4, fontSize: 12, letterSpacing: 2, color: colors.text, opacity: 0.6 },
@@ -199,9 +201,17 @@ const styles = StyleSheet.create({
         borderRadius: 3,
         backgroundColor: colors.primary,
     },
-    summary: { marginHorizontal: 16, gap: 8 },
-    summaryText: { fontWeight: regularWeight, fontSize: 16, color: colors.text },
-    button: { marginTop: 8, paddingVertical: 14, borderRadius: 10, alignItems: "center", backgroundColor: colors.primary },
+    summary: {
+        marginHorizontal: 16,
+        padding: 16,
+        gap: 8,
+        borderRadius: 12,
+        backgroundColor: colors.background,
+        boxShadow: "0 2px 8px rgba(0, 0, 0, 0.12)",
+        alignItems: "center",
+    },
+    summaryText: { fontWeight: regularWeight, fontSize: 16, color: colors.text, textAlign: "center" },
+    button: { alignSelf: "stretch", marginTop: 8, paddingVertical: 14, borderRadius: 10, alignItems: "center", backgroundColor: colors.primary },
     buttonDisabled: { opacity: 0.4 },
     buttonText: { color: colors.onPrimary, fontSize: 16, fontWeight: "bold" },
     seatNumber: { fontSize: 10, color: colors.text, fontWeight: "800" },

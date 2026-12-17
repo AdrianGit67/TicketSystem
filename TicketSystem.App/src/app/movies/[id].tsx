@@ -4,7 +4,7 @@ import { colors, page, PressState, regularWeight } from "@/constants/theme";
 import { Image } from "expo-image";
 import { Link, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 
 function formatTime(iso: string) {
   return new Date(iso).toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit" });
@@ -42,7 +42,6 @@ export default function MovieDetailsScreen() {
   const [error, setError] = useState<string | null>(null);
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
   const { width } = useWindowDimensions();
-  // Na szerokim ekranie opis stoi obok plakatu, na telefonie pod nim.
   const isWide = width >= 700;
 
   useEffect(() => {
@@ -135,7 +134,7 @@ export default function MovieDetailsScreen() {
         <Text style={styles.empty}>Brak zaplanowanych seansów</Text>
       ) : (
         <>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.dayBar}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={Platform.OS === "web"} contentContainerStyle={styles.dayBar}>
             {days.map((day) => (
               <Pressable
                 key={day}
@@ -207,7 +206,8 @@ const styles = StyleSheet.create({
   descriptionBox: { gap: 6 },
   descriptionLabel: { fontSize: 12, fontWeight: "600", color: colors.text, opacity: 0.6, textTransform: "uppercase", letterSpacing: 0.5 },
   description: { fontWeight: regularWeight, fontSize: 15, lineHeight: 23, color: colors.text },
-  dayBar: { gap: 8 },
+  // Na webie myszką nie da się przewinąć w bok bez paska, więc go pokazujemy i robimy mu miejsce pod przyciskami.
+  dayBar: { gap: 8, paddingBottom: Platform.OS === "web" ? 10 : 0 },
   day: {
     paddingHorizontal: 14,
     paddingVertical: 8,
