@@ -132,6 +132,7 @@ services:
     environment:
       CI: "1"
       REACT_NATIVE_PACKAGER_HOSTNAME: ${VM_IP}
+      EXPO_OFFLINE: "1"
     ports:
       - "8081:8081"
     networks:
