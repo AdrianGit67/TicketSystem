@@ -490,3 +490,4 @@ postman/
 .agents/
 .claude/
 skills-lock.json
+certs/

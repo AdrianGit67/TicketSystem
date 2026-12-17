@@ -21,6 +21,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         options.RequireHttpsMetadata = false; 
         options.MapInboundClaims = false;
         options.TokenValidationParameters.RoleClaimType = "roles";
+        options.TokenValidationParameters.ValidIssuers = builder.Configuration.GetSection("Keycloak:ValidIssuers").Get<string[]>();
         options.TokenValidationParameters.NameClaimType = "preferred_username";
     });
 builder.Services.AddAuthorizationBuilder()
