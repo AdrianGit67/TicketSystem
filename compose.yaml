@@ -81,7 +81,7 @@ services:
       Keycloak__Authority: ${KC_AUTHORITY}
       Cors__AllowedOrigins__0: "http://${VM_IP}"
       Cors__AllowedOrigins__1: "http://localhost:8081"
-    ports: 
+    ports:  
       - "5000:8080"
     networks:
       - kino_net
@@ -113,6 +113,36 @@ services:
       timeout: 3s
       retries: 5
     depends_on: 
+      api:
+        condition: service_started
+  expo:
+    build:
+      context: ./TicketSystem.App
+      target: build
+      args:
+        NODE_VERSION: ${NODE_VERSION}
+        NGINX_VERSION: ${NGINX_VERSION}
+        EXPO_PUBLIC_API_URL: ${WEB_API_URL}
+        EXPO_PUBLIC_KEYCLOAK_ISSUER: ${KC_AUTHORITY}
+        EXPO_PUBLIC_KEYCLOAK_CLIENT_ID: ${WEB_KC_CLIENT_ID}
+    image: "ticket-expo:1.0"
+    container_name: "ticket-expo"
+    restart: always
+    command: ["npx", "expo", "start", "--lan", "--port", "8081"]
+    environment:
+      CI: "1"
+      REACT_NATIVE_PACKAGER_HOSTNAME: ${VM_IP}
+    ports:
+      - "8081:8081"
+    networks:
+      - kino_net
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8081/status"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    depends_on:
       api:
         condition: service_started
 
