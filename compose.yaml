@@ -30,7 +30,7 @@ services:
       KC_DB_PASSWORD: ${KC_DB_PASSWORD}
       KC_BOOTSTRAP_ADMIN_USERNAME: ${KC_ADMIN_USER}
       KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_ADMIN_PASSWORD}
-      KC_PROXY_HEADERS: xforwarded
+      KC_PROXY_HEADERS: xforwarded 
       APP_HOST: ${APP_HOST}
     volumes:
       - ./keycloak:/opt/keycloak/data/import:ro,Z
@@ -160,6 +160,7 @@ services:
     image: "alpine:${ALPINE_VERSION}"
     container_name: "duckdns"
     restart: always
+    profiles: ["duckdns"]
     network_mode: host
     environment:
       DUCKDNS_DOMAIN: ${DUCKDNS_DOMAIN}
