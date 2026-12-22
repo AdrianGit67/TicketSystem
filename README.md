@@ -85,7 +85,29 @@ Realm `kino` importuje się automatycznie przy pierwszym starcie Keycloaka:
 | `admin1` | `Admin123!` | admin: zarządzanie salami, filmami i seansami |
 | `klient1` | `Klient123!` | client: kupowanie i anulowanie biletów |
 
-Baza startuje pusta. Zaloguj się jako `admin1` i dodaj w panelu admina najpierw sale, potem filmy, a na końcu seanse.
+Przy pierwszym uruchomieniu migrator wstawia przykładowe dane: 2 sale, 4 filmy i seanse na 3 kolejne dni (od dnia uruchomienia). Można od razu kupić bilet jako `klient1` albo jako `admin1` edytować, usuwać i dodawać seanse.
+
+## Scenariusz testowy
+
+**Bez logowania:**
+1. Na stronie głównej (repertuar) przełączaj dni i otwórz film: widać plakat, opis, czas trwania, ograniczenie wiekowe i listę seansów.
+
+**Klient (`klient1`):**
+1. Zaloguj się, wybierz seans i zaznacz kilka miejsc na mapie sali. Zobaczysz podsumowanie z ceną; kup bilety.
+2. Wróć do tego samego seansu: kupione miejsca są oznaczone jako zajęte i nie da się ich wybrać.
+3. W „Moje bilety” zobaczysz kupione bilety. Anuluj jeden: miejsce znów będzie wolne.
+4. Panel admina nie jest dostępny dla klienta.
+
+**Admin (`admin1`):**
+1. Zaloguj się i otwórz „Panel admina”.
+2. **Sale:** dodaj nową salę, potem ją usuń.
+3. **Filmy:** dodaj film. Formularz sprawdza dane (plakat musi być adresem `http(s)://`, opis może mieć do 1000 znaków). Potem edytuj film.
+4. **Seanse:** dodaj seans. Formularz pokazuje godzinę zakończenia (film plus 15 min sprzątania).
+5. Spróbuj dodać seans w tej samej sali, w czasie nakładającym się na inny: API go odrzuci.
+6. Edytuj albo usuń seans bez biletów.
+7. Seans, na który klient kupił bilet (krok 1 klienta), pokazuje „Sprzedane bilety”: nie można go edytować ani usunąć.
+
+Po wylogowaniu znikają „Moje bilety” i panel admina.
 
 ## Aplikacja mobilna (Expo Go)
 
