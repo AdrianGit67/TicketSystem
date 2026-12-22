@@ -82,8 +82,8 @@ Realm `kino` importuje się automatycznie przy pierwszym starcie Keycloaka:
 
 | Login | Hasło | Rola |
 |---|---|---|
-| `admin1` | `TODO` | admin: zarządzanie salami, filmami i seansami |
-| `klient1` | `TODO` | client: kupowanie i anulowanie biletów |
+| `admin1` | `Admin123!` | admin: zarządzanie salami, filmami i seansami |
+| `klient1` | `Klient123!` | client: kupowanie i anulowanie biletów |
 
 Baza startuje pusta. Zaloguj się jako `admin1` i dodaj w panelu admina najpierw sale, potem filmy, a na końcu seanse.
 
