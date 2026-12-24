@@ -6,8 +6,7 @@
 - **Logowanie:** Keycloak (realm `kino`, role `admin` i `client`)
 - **Aplikacja:** Expo / React Native: strona WWW (nginx) i aplikacja mobilna (Expo Go)
 
-https://github.com/user-attachments/assets/33877e34-c0e4-4c3f-ad8b-b6cdce9bcaac
-
+https://github.com/user-attachments/assets/3a2d1e37-81e9-46ea-a792-3678df3d9d4e
 
 ## Usługi
 
