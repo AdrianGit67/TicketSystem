@@ -1,9 +1,13 @@
+
 # Absolutne Kino – system rezerwacji biletów
 
 - **API:** ASP.NET Core (.NET 10), MediatR, Dapper
 - **Baza danych:** PostgreSQL z migracjami DbUp
 - **Logowanie:** Keycloak (realm `kino`, role `admin` i `client`)
 - **Aplikacja:** Expo / React Native: strona WWW (nginx) i aplikacja mobilna (Expo Go)
+
+https://github.com/user-attachments/assets/33877e34-c0e4-4c3f-ad8b-b6cdce9bcaac
+
 
 ## Usługi
 
